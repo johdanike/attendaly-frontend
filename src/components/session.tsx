@@ -4,9 +4,9 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useRouter } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ApiError, download, request, SIGNED_OUT, signOut, type Page } from '@/lib/api'
-import { helpsAtDoor, manages, takesPart } from '@/lib/access'
+import { may } from '@/lib/access'
 import { dropForeignPush, turnOffPush } from '@/lib/push'
-import type { Organization, User } from '@/lib/types'
+import type { Organization, Permission, User } from '@/lib/types'
 import { useToast } from './providers'
 import { Failure, Loading } from './ui'
 
@@ -32,8 +32,8 @@ export function useSession() {
 export function useOrganization() {
   const { organization } = useSession()
   if (!organization) throw new Error('No organization chosen')
-  const { role } = organization
-  return { organization, role, isManager: manages(role), isHelper: helpsAtDoor(role), isParticipant: takesPart(role) }
+  const can = (permission: Permission) => may(organization, permission)
+  return { organization, can, showsCodes: can('PRESENCE_DISPLAY'), takesPart: can('ATTENDANCE_CHECK_IN') }
 }
 
 /** Everything inside belongs to a signed-in person. Others are sent to sign in and then back. */

@@ -1,5 +1,8 @@
 /** What the backend sends. Empty fields are left out of its answers, hence the question marks. */
 export type Role = 'OWNER' | 'ADMIN' | 'USHER' | 'MEMBER'
+export type Permission = 'ORGANIZATION_VIEW' | 'ORGANIZATION_UPDATE' | 'MEMBER_VIEW' | 'MEMBER_MANAGE' | 'LOCATION_MANAGE' | 'PRESENCE_MANAGE' | 'PRESENCE_DISPLAY' | 'PRESENCE_VERIFY'
+  | 'ATTENDANCE_MANAGE' | 'ATTENDANCE_CHECK_IN' | 'GUEST_ASSIST' | 'QUEUE_MANAGE' | 'QUEUE_JOIN' | 'EVENT_MANAGE' | 'EVENT_CHECK_IN' | 'ANALYTICS_VIEW' | 'REPORT_VIEW' | 'AUDIT_VIEW'
+export type Access = 'DOOR' | 'ATTENDANCE' | 'QUEUES' | 'EVENTS' | 'REPORTS' | 'PLACES_AND_RULES' | 'PEOPLE' | 'ACTIVITY' | 'ORGANIZATION'
 export type OrganizationType = 'UNIVERSITY' | 'SCHOOL' | 'COMPANY' | 'HOSPITAL' | 'CHURCH' | 'EVENT_ORGANIZER' | 'GOVERNMENT' | 'TRAINING_CENTER' | 'OTHER'
 export type SessionStatus = 'SCHEDULED' | 'OPEN' | 'CLOSED' | 'COMPLETED' | 'CANCELLED'
 export type EventStatus = 'DRAFT' | 'PUBLISHED' | 'OPEN' | 'CLOSED' | 'COMPLETED' | 'CANCELLED'
@@ -8,12 +11,14 @@ export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDA
 export type Factor = 'QR' | 'PIN' | 'GPS' | 'NETWORK' | 'DEVICE' | 'NFC' | 'BLE'
 
 export interface User { id: string; email: string; firstName: string; lastName: string; pictureUrl?: string; emailVerified: boolean; platformOperator: boolean; createdAt: string }
-export interface Organization { id: string; name: string; slug: string; type: OrganizationType; createdAt: string; role: Role }
-export interface Invitation { id: string; organizationId: string; organizationName: string; role: Role; expiresAt: string }
-export interface SentInvitation { id: string; email: string; role: Role; status: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'REVOKED'; createdAt: string; expiresAt: string }
+export interface Organization { id: string; name: string; slug: string; type: OrganizationType; createdAt: string; role: Role; roleName?: string; permissions: Permission[] }
+/** A role an organization made for itself. */
+export interface CustomRole { id: string; name: string; access: Access[] }
+export interface Invitation { id: string; organizationId: string; organizationName: string; role: Role; roleName?: string; expiresAt: string }
+export interface SentInvitation { id: string; email: string; role: Role; customRoleId?: string; status: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'REVOKED'; createdAt: string; expiresAt: string }
 export interface Person { id: string; email: string; firstName: string; lastName: string; pictureUrl?: string }
 export interface WithUser<T> { user?: Person; details: T }
-export interface Membership { id: string; userId: string; role: Role; joinedAt: string }
+export interface Membership { id: string; userId: string; role: Role; customRoleId?: string; joinedAt: string }
 
 export interface AttendanceSession {
   id: string; name: string; locationId?: string; presencePolicyId?: string; startsAt: string; endsAt: string; lateAfter?: string

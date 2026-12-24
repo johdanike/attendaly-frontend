@@ -8,49 +8,50 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Page } from '@/lib/api'
-import { fullName, dateTime } from '@/lib/format'
+import { mayOpen } from '@/lib/access'
+import { fullName, dateTime, roleName } from '@/lib/format'
 import type { Notification } from '@/lib/types'
 import { Logo } from './brand'
 import { useGet, useOrganization, useSend, useSession } from './session'
 import { cn } from '@/lib/cn'
 import { Avatar, Button, Dialog, Empty, IconButton, Loaded, Rows } from './ui'
 
-interface Item { href: string; label: string; icon: LucideIcon; for?: 'manager' | 'participant' | 'operator' }
+interface Item { href: string; label: string; icon: LucideIcon; operator?: boolean }
 const GROUPS: [string, Item[]][] = [
   ['Workspace', [
     { href: '/app', label: 'Overview', icon: House },
-    { href: '/app/scan', label: 'Scan a code', icon: ScanLine, for: 'participant' },
+    { href: '/app/scan', label: 'Scan a code', icon: ScanLine },
     { href: '/app/sessions', label: 'Attendance', icon: ClipboardCheck },
     { href: '/app/queues', label: 'Queues', icon: Ticket },
     { href: '/app/events', label: 'Events', icon: CalendarDays },
-    { href: '/app/history', label: 'My attendance', icon: History, for: 'participant' },
-    { href: '/app/family', label: 'My children', icon: Baby, for: 'participant' },
+    { href: '/app/history', label: 'My attendance', icon: History },
+    { href: '/app/family', label: 'My children', icon: Baby },
   ]],
   ['Manage', [
-    { href: '/app/weekly', label: 'Weekly sessions', icon: CalendarClock, for: 'manager' },
-    { href: '/app/visitors', label: 'Visitors', icon: UserRound, for: 'manager' },
-    { href: '/app/people', label: 'People', icon: Users, for: 'manager' },
-    { href: '/app/reports', label: 'Reports', icon: FileText, for: 'manager' },
-    { href: '/app/places', label: 'Places', icon: MapPin, for: 'manager' },
-    { href: '/app/rules', label: 'Check-in rules', icon: ShieldCheck, for: 'manager' },
-    { href: '/app/activity', label: 'Activity log', icon: Activity, for: 'manager' },
+    { href: '/app/weekly', label: 'Weekly sessions', icon: CalendarClock },
+    { href: '/app/visitors', label: 'Visitors', icon: UserRound },
+    { href: '/app/people', label: 'People', icon: Users },
+    { href: '/app/reports', label: 'Reports', icon: FileText },
+    { href: '/app/places', label: 'Places', icon: MapPin },
+    { href: '/app/rules', label: 'Check-in rules', icon: ShieldCheck },
+    { href: '/app/activity', label: 'Activity log', icon: Activity },
   ]],
   ['Account', [
     { href: '/app/settings', label: 'Settings', icon: Settings },
-    { href: '/platform', label: 'Platform super admin', icon: Building2, for: 'operator' },
+    { href: '/platform', label: 'Platform super admin', icon: Building2, operator: true },
   ]],
 ]
 
 export function Shell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const path = usePathname()
-  const { isManager } = useOrganization()
+  const { organization } = useOrganization()
   useEffect(() => setOpen(false), [path])
   const isHere = (href: string) => (href === '/app' ? path === href : path.startsWith(href))
 
   const tabs: Item[] = [
     { href: '/app', label: 'Overview', icon: House }, { href: '/app/sessions', label: 'Attendance', icon: ClipboardCheck },
-    isManager ? { href: '/app/people', label: 'People', icon: Users } : { href: '/app/scan', label: 'Scan', icon: ScanLine },
+    mayOpen(organization, '/app/people') ? { href: '/app/people', label: 'People', icon: Users } : { href: '/app/scan', label: 'Scan', icon: ScanLine },
     { href: '/app/queues', label: 'Queues', icon: Ticket },
   ]
   return (
@@ -94,8 +95,8 @@ export function BottomTabs({ items, isHere, children }: { items: Pick<Item, 'hre
 
 function Navigation({ isHere }: { isHere: (href: string) => boolean }) {
   const { user, leave } = useSession()
-  const { role, isManager, isParticipant } = useOrganization()
-  const allowed = (item: Item) => !item.for || { manager: isManager, participant: isParticipant, operator: user.platformOperator }[item.for]
+  const { organization } = useOrganization()
+  const allowed = (item: Item) => (item.operator ? user.platformOperator : mayOpen(organization, item.href))
   return (
     <div className="flex h-full flex-col gap-6 px-4 py-5">
       <Link href="/app" className="px-2"><Logo light /></Link>
@@ -121,7 +122,7 @@ function Navigation({ isHere }: { isHere: (href: string) => boolean }) {
         <Avatar name={fullName(user)} src={user.pictureUrl} />
         <div className="min-w-0 flex-1 text-white">
           <p className="truncate text-[13px] font-semibold">{fullName(user)}</p>
-          <p className="text-xs text-white/55">{role.charAt(0) + role.slice(1).toLowerCase()}</p>
+          <p className="truncate text-xs text-white/55">{roleName(organization)}</p>
         </div>
         <IconButton label="Sign out" icon={LogOut} onClick={() => void leave()} className="text-white/60 hover:bg-white/10 hover:text-white dark:text-white/60 dark:hover:bg-white/10" />
       </div>
@@ -146,7 +147,7 @@ function Switcher() {
               <li key={o.id}>
                 <button type="button" onClick={() => { choose(o.id); setOpen(false); router.push('/app') }}
                   className={cn('flex w-full items-center justify-between gap-3 rounded-xl border p-3.5 text-left text-sm font-medium', o.id === organization.id ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/10' : 'border-zinc-200 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800')}>
-                  <span className="min-w-0 truncate">{o.name}</span><span className="text-xs text-zinc-500">{o.role.charAt(0) + o.role.slice(1).toLowerCase()}</span>
+                  <span className="min-w-0 truncate">{o.name}</span><span className="text-xs text-zinc-500">{roleName(o)}</span>
                 </button>
               </li>
             ))}

@@ -13,7 +13,8 @@ import { SessionRow } from './sessions'
 
 export function Overview() {
   const { user } = useSession()
-  const { organization, isManager, isHelper, isParticipant } = useOrganization()
+  const { organization, showsCodes, takesPart, can } = useOrganization()
+  const manages = can('ATTENDANCE_MANAGE')
   const sessions = useGet<Page<AttendanceSession>>('/attendance/sessions?size=50', { every: 30_000 })
   const now = Date.now()
   const open = sessions.data?.items.filter((s) => s.status === 'OPEN') ?? []
@@ -22,7 +23,7 @@ export function Overview() {
 
   return (
     <>
-      <PageTitle title={`Hello, ${user.firstName}`} hint={isManager ? `Today at ${organization.name}` : organization.name} />
+      <PageTitle title={`Hello, ${user.firstName}`} hint={manages ? `Today at ${organization.name}` : organization.name} />
 
       {live && (
         <section className="relative animate-rise overflow-hidden rounded-3xl bg-brand-800 p-6 text-white sm:p-8">
@@ -32,30 +33,30 @@ export function Overview() {
             <h2 className="mt-2 text-3xl font-bold tracking-tight">{live.name}</h2>
             <p className="mt-1.5 text-sm text-white/70">{dateTime(live.startsAt)} to {time(live.endsAt)}</p>
             <div className="mt-6 flex flex-wrap gap-2">
-              {isParticipant && <ButtonLink look="light" href={checkInPath('session', live.id, organization.id)}>Check in</ButtonLink>}
-              {isHelper && live.presencePolicyId && <ButtonLink look={isParticipant ? 'glass' : 'light'} href={`/display/session/${live.id}`}>Show the code</ButtonLink>}
-              {isHelper && <ButtonLink look="glass" href={`/app/sessions/${live.id}`}>Open the session</ButtonLink>}
+              {takesPart && <ButtonLink look="light" href={checkInPath('session', live.id, organization.id)}>Check in</ButtonLink>}
+              {showsCodes && live.presencePolicyId && <ButtonLink look={takesPart ? 'glass' : 'light'} href={`/display/session/${live.id}`}>Show the code</ButtonLink>}
+              {can('GUEST_ASSIST') && <ButtonLink look="glass" href={`/app/sessions/${live.id}`}>Open the session</ButtonLink>}
             </div>
           </div>
         </section>
       )}
 
-      {isManager && <GettingStarted hasSessions={!!sessions.data?.items.length} loaded={!!sessions.data} />}
-      {isManager && <Numbers />}
+      {can('PRESENCE_MANAGE') && can('LOCATION_MANAGE') && manages && <GettingStarted hasSessions={!!sessions.data?.items.length} loaded={!!sessions.data} />}
+      {can('ANALYTICS_VIEW') && <Numbers />}
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
         <Card>
           <CardTitle title="Coming up"><ButtonLink look="ghost" size="sm" href="/app/sessions">All sessions</ButtonLink></CardTitle>
           <Loaded query={sessions}>{() => [...open.slice(1), ...next].length ? <Rows>{[...open.slice(1), ...next].slice(0, 5).map((s) => <SessionRow key={s.id} session={s} />)}</Rows>
-            : <Empty icon={ClipboardCheck} title="Nothing planned">{isManager ? 'Create a session, once or every week.' : 'New sessions will show up here.'}</Empty>}</Loaded>
+            : <Empty icon={ClipboardCheck} title="Nothing planned">{manages ? 'Create a session, once or every week.' : 'New sessions will show up here.'}</Empty>}</Loaded>
         </Card>
         <Card className="p-5">
           <h2 className="text-[15px] font-semibold">Quick actions</h2>
           <div className="mt-4 grid gap-2">
-            {isParticipant && <Quick href="/app/scan" icon={ScanLine} label="Scan a code" />}
-            {isParticipant && <Quick href="/app/family" icon={Baby} label="My children" />}
-            {isManager && <Quick href="/app/people" icon={UserPlus} label="Invite people" />}
-            {isManager && <Quick href="/app/visitors" icon={Users} label="See visitors" />}
+            {takesPart && <Quick href="/app/scan" icon={ScanLine} label="Scan a code" />}
+            {takesPart && <Quick href="/app/family" icon={Baby} label="My children" />}
+            {can('MEMBER_MANAGE') && <Quick href="/app/people" icon={UserPlus} label="Invite people" />}
+            {manages && <Quick href="/app/visitors" icon={Users} label="See visitors" />}
             <Quick href="/app/queues" icon={Ticket} label="Queues" />
             <Quick href="/app/events" icon={CalendarDays} label="Events" />
           </div>

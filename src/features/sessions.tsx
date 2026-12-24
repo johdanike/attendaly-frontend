@@ -26,18 +26,19 @@ export function SessionRow({ session: s }: { session: AttendanceSession }) {
 }
 
 export function Sessions() {
-  const { isManager } = useOrganization()
+  const { can } = useOrganization()
+  const manages = can('ATTENDANCE_MANAGE')
   const [page, setPage] = useState(0)
   const [creating, setCreating] = useState(false)
   const sessions = useGet<Page<AttendanceSession>>(`/attendance/sessions?size=20&page=${page}`)
   return (
     <>
       <PageTitle title="Attendance" hint="Services, classes and meetings people check in to.">
-        {isManager && <><ButtonLink look="outline" href="/app/weekly"><CalendarClock className="size-4" />Weekly sessions</ButtonLink><Button onClick={() => setCreating(true)}><Plus className="size-4" />New session</Button></>}
+        {manages && <><ButtonLink look="outline" href="/app/weekly"><CalendarClock className="size-4" />Weekly sessions</ButtonLink><Button onClick={() => setCreating(true)}><Plus className="size-4" />New session</Button></>}
       </PageTitle>
       <Card>
         <Loaded query={sessions}>{({ items, hasNext }) => items.length || page ? <><Rows>{items.map((s) => <SessionRow key={s.id} session={s} />)}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></>
-          : <Empty icon={ClipboardCheck} title="No sessions yet" action={isManager && <Button onClick={() => setCreating(true)}>Create the first one</Button>}>{isManager ? 'A session is one service, class or meeting.' : 'New sessions show up here.'}</Empty>}</Loaded>
+          : <Empty icon={ClipboardCheck} title="No sessions yet" action={manages && <Button onClick={() => setCreating(true)}>Create the first one</Button>}>{manages ? 'A session is one service, class or meeting.' : 'New sessions show up here.'}</Empty>}</Loaded>
       </Card>
       {creating && <NewSession onClose={() => setCreating(false)} />}
     </>
@@ -85,12 +86,13 @@ type Tab = 'members' | 'guests' | 'pickup'
 
 export function SessionDetail() {
   const { id } = useParams<{ id: string }>()
-  const { organization, isManager, isHelper, isParticipant } = useOrganization()
+  const { organization, showsCodes, takesPart, can } = useOrganization()
+  const manages = can('ATTENDANCE_MANAGE')
   const session = useGet<AttendanceSession>(`/attendance/sessions/${id}`, { every: 15_000 })
   const rules = useAll<Policy>('/presence/policies')
   const places = useAll<Location>('/locations')
-  const [tab, setTab] = useState<Tab>(isManager ? 'members' : 'guests')
-  const tabs: [Tab, string][] = [...(isManager ? [['members', 'Members'] as [Tab, string]] : []), ['guests', 'Visitors and children'], ...(session.data?.childPickup ? [['pickup', 'Pickup'] as [Tab, string]] : [])]
+  const [tab, setTab] = useState<Tab>(manages ? 'members' : 'guests')
+  const tabs: [Tab, string][] = [...(manages ? [['members', 'Members'] as [Tab, string]] : []), ['guests', 'Visitors and children'], ...(session.data?.childPickup ? [['pickup', 'Pickup'] as [Tab, string]] : [])]
   return (
     <Loaded query={session}>{(s) => {
       const rule = rules.data?.find((r) => r.id === s.presencePolicyId)
@@ -102,14 +104,14 @@ export function SessionDetail() {
             {s.status === 'SCHEDULED' && s.opensAt && ` Opens by itself at ${time(s.opensAt)}.`}{s.status === 'OPEN' && s.closesAt && ` Closes by itself at ${time(s.closesAt)}.`}
           </>}><Status value={s.status} /></PageTitle>
           <div className="flex flex-wrap gap-2">
-            {isHelper && s.status === 'OPEN' && s.presencePolicyId && <ButtonLink href={`/display/session/${s.id}`}><MonitorUp className="size-4" />Show the code</ButtonLink>}
-            {isManager && <Lifecycle session={s} />}
-            {isManager && s.status !== 'SCHEDULED' && <ButtonLink look="ghost" href={`/app/reports?occasion=${s.id}`}><FileText className="size-4" />Report</ButtonLink>}
+            {showsCodes && s.status === 'OPEN' && s.presencePolicyId && <ButtonLink href={`/display/session/${s.id}`}><MonitorUp className="size-4" />Show the code</ButtonLink>}
+            {manages && <Lifecycle session={s} />}
+            {can('REPORT_VIEW') && s.status !== 'SCHEDULED' && <ButtonLink look="ghost" href={`/app/reports?occasion=${s.id}`}><FileText className="size-4" />Report</ButtonLink>}
           </div>
-          {isParticipant && <MyAttendance session={s} link={checkInPath('session', s.id, organization.id)} />}
-          {isHelper && <>
+          {takesPart && <MyAttendance session={s} link={checkInPath('session', s.id, organization.id)} />}
+          {can('GUEST_ASSIST') && <>
             {tabs.length > 1 && <Tabs value={tab} options={tabs} onChange={setTab} />}
-            {tab === 'members' && isManager && <Members session={s} />}
+            {tab === 'members' && manages && <Members session={s} />}
             {tab === 'guests' && <Guests session={s} />}
             {tab === 'pickup' && <PickupDesk session={s} />}
           </>}
@@ -189,14 +191,15 @@ function Mark({ session, userId, status, onClose }: { session: AttendanceSession
 }
 
 function Guests({ session }: { session: AttendanceSession }) {
-  const { isManager } = useOrganization()
+  const { can } = useOrganization()
+  const manages = can('ATTENDANCE_MANAGE')
   const [page, setPage] = useState(0)
   const [adding, setAdding] = useState(false)
   const guests = useGet<Page<Guest>>(`/attendance/sessions/${session.id}/guests?size=50&page=${page}`, { every: session.status === 'OPEN' ? 5_000 : undefined })
   return (
     <Card>
       <CardTitle title="Visitors and children">{session.status === 'OPEN' && <Button size="sm" onClick={() => setAdding(true)}><UserPlus className="size-4" />Add someone</Button>}</CardTitle>
-      <Loaded query={guests}>{({ items, hasNext }) => items.length || page ? <div className="mt-3"><Rows>{items.map((g) => <GuestRow key={g.id} guest={g} canErase={isManager} />)}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></div>
+      <Loaded query={guests}>{({ items, hasNext }) => items.length || page ? <div className="mt-3"><Rows>{items.map((g) => <GuestRow key={g.id} guest={g} canErase={manages} />)}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></div>
         : <Empty icon={UserRound} title="No visitors or children yet">{session.guestCheckIn ? 'Visitors can scan the code themselves, or you can add them here.' : 'Add them here as they arrive.'}</Empty>}</Loaded>
       {adding && <AddGuest session={session} onClose={() => setAdding(false)} />}
     </Card>

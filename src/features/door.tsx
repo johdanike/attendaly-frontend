@@ -63,8 +63,9 @@ export function AddGuest({ session, onClose }: { session: AttendanceSession; onC
 
 /** Hands children back. The code finds a family without showing staff anyone's code. */
 export function PickupDesk({ session }: { session: AttendanceSession }) {
-  const { organization, isManager } = useOrganization()
-  const people = useAll<WithUser<Membership>>(isManager ? `/organizations/${organization.id}/members` : null)
+  const { organization, can } = useOrganization()
+  const seesPeople = can('MEMBER_VIEW')
+  const people = useAll<WithUser<Membership>>(seesPeople ? `/organizations/${organization.id}/members` : null)
   const guests = useAll<Guest>(`/attendance/sessions/${session.id}/guests`)
   const { send, busy } = useSend()
   const [code, setCode] = useState('')
@@ -97,7 +98,7 @@ export function PickupDesk({ session }: { session: AttendanceSession }) {
       <Card>
         <h2 className="px-5 pt-5 text-[15px] font-semibold">Still waiting{guests.data && ` (${waiting.length})`}</h2>
         <Loaded query={guests}>{() => waiting.length ? <div className="mt-3"><Rows>{waiting.map((g) => (
-          <li key={g.id} className="flex items-center gap-3 px-5 py-3"><Baby className="size-4 text-zinc-400" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{g.name}</p><p className="truncate text-[13px] text-zinc-500">Checked in by {broughtBy(g)}, {time(g.checkedInAt)}</p></div>{isManager && <Button look="ghost" size="sm" onClick={() => setOverride(g)}>No code</Button>}</li>
+          <li key={g.id} className="flex items-center gap-3 px-5 py-3"><Baby className="size-4 text-zinc-400" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{g.name}</p><p className="truncate text-[13px] text-zinc-500">Checked in by {broughtBy(g)}, {time(g.checkedInAt)}</p></div>{can('ATTENDANCE_MANAGE') && <Button look="ghost" size="sm" onClick={() => setOverride(g)}>No code</Button>}</li>
         ))}</Rows></div> : <Empty icon={Baby} title="No children waiting" />}</Loaded>
       </Card>
       {override && <Confirm title={`Hand over ${override.name} without a code?`} action="Hand over" busy={busy} onClose={() => setOverride(null)} onConfirm={async () => { if ((await send('POST', `/attendance/guests/${override.id}/pick-up`, { withoutCode: true })).ok) setOverride(null) }}>

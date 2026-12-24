@@ -141,7 +141,8 @@ function DeviceNotifications() {
 
 export function SettingsPage() {
   const { user, leave } = useSession()
-  const { organization, isManager } = useOrganization()
+  const { organization, can } = useOrganization()
+  const manages = can('ORGANIZATION_UPDATE')
   const { send, busy } = useSend()
   const toast = useToast()
   const [asking, setAsking] = useState<'leave' | 'close' | null>(null)
@@ -159,7 +160,7 @@ export function SettingsPage() {
           const data = new FormData(e.currentTarget)
           if ((await send('PUT', '/users/me/password', { currentPassword: data.get('current'), newPassword: data.get('new') })).ok) void leave()
         }}><Input label="Current password" name="current" type="password" required maxLength={200} autoComplete="current-password" /><Input label="New password" name="new" type="password" required minLength={8} maxLength={72} autoComplete="new-password" hint="At least 8 characters." /><Button type="submit" busy={busy}>Change password</Button></form></Card>
-        {isManager && <Card><CardTitle title="Organization" /><form className="space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); void send('PUT', `/organizations/${organization.id}`, fields(e.currentTarget)) }}>
+        {manages && <Card><CardTitle title="Organization" /><form className="space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); void send('PUT', `/organizations/${organization.id}`, fields(e.currentTarget)) }}>
           <Input label="Name" name="name" required maxLength={200} defaultValue={organization.name} /><Select label="Type" name="type" defaultValue={organization.type}>{ORGANIZATION_TYPES.map((t) => <option key={t} value={t}>{words(t)}</option>)}</Select><Button type="submit" busy={busy}>Save organization</Button>
         </form></Card>}
         <Card><CardTitle title="Leaving" /><div className="space-y-3 p-5"><Button look="outline" className="w-full" onClick={() => setAsking('leave')}>Leave {organization.name}</Button><Button look="danger" className="w-full" onClick={() => setAsking('close')}>Close my account</Button></div></Card>

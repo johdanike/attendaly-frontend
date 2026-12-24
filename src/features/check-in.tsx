@@ -9,7 +9,7 @@ import { useToast } from '@/components/providers'
 import { Scanner } from '@/components/scanner'
 import { SessionProvider, useGet, useSend, useSession } from '@/components/session'
 import { Button, ButtonLink, Card, Check, Failure, fields, Input, Loaded, Loading } from '@/components/ui'
-import { takesPart } from '@/lib/access'
+import { may } from '@/lib/access'
 import { ApiError, newId, request, type Page } from '@/lib/api'
 import { checkInPath, type Kind } from '@/lib/check-in'
 import { time } from '@/lib/format'
@@ -79,7 +79,7 @@ function SignedIn(link: CheckInLink) {
   const { organization } = useSession()
   // Someone with an account elsewhere is a visitor here
   if (!organization) return <Visitor {...link} signedIn />
-  if (!takesPart(organization.role)) {
+  if (!may(organization, 'ATTENDANCE_CHECK_IN')) {
     return <Frame><Heading over={organization.name} title="You manage this organization">Members check in here. As a manager, you can record people yourself or show them the code.</Heading><ButtonLink size="lg" href={PAGES[link.kind] + link.id}>Open it</ButtonLink></Frame>
   }
   return <Member {...link} />

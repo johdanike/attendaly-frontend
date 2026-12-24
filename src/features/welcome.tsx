@@ -40,7 +40,7 @@ export function Welcome() {
               {list.map((i) => (
                 <li key={i.id} className="flex flex-wrap items-center gap-3 py-3.5">
                   <Mail className="size-5 text-brand-600" />
-                  <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{i.organizationName}</p><p className="text-[13px] text-zinc-500">As {i.role.toLowerCase()}. Open until {date(i.expiresAt)}</p></div>
+                  <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{i.organizationName}</p><p className="text-[13px] text-zinc-500">As {i.roleName ?? i.role.toLowerCase()}. Open until {date(i.expiresAt)}</p></div>
                   <Button look="outline" size="sm" disabled={busy} onClick={() => void send('POST', `/invitations/${i.id}/decline`)}>Decline</Button>
                   <Button size="sm" disabled={busy} onClick={async () => { const r = await send<Organization>('POST', `/invitations/${i.id}/accept`); if (r.ok) enter(r.data.id) }}>Accept</Button>
                 </li>

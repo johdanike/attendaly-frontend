@@ -14,20 +14,21 @@ import { fullName, minutes, time } from '@/lib/format'
 import type { Queue, QueueEntry, QueueStatus, WithUser } from '@/lib/types'
 
 export function Queues() {
-  const { isManager } = useOrganization()
+  const { can } = useOrganization()
+  const manages = can('QUEUE_MANAGE')
   const [page, setPage] = useState(0)
   const [creating, setCreating] = useState(false)
   const queues = useGet<Page<Queue>>(`/queues?size=30&page=${page}`)
   const { send, busy } = useSend()
   return (
     <>
-      <PageTitle title="Queues" hint="Take a number and wait anywhere.">{isManager && <Button onClick={() => setCreating(true)}><Plus className="size-4" />New queue</Button>}</PageTitle>
+      <PageTitle title="Queues" hint="Take a number and wait anywhere.">{manages && <Button onClick={() => setCreating(true)}><Plus className="size-4" />New queue</Button>}</PageTitle>
       <Card>
         <Loaded query={queues}>{({ items, hasNext }) => items.length || page ? <><Rows>{items.map((q) => (
           <li key={q.id}><Link href={`/app/queues/${q.id}`} className="flex items-center gap-4 px-5 py-4 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
             <Ticket className="size-5 shrink-0 text-brand-600 dark:text-brand-300" /><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{q.name}</span><span className="text-[13px] text-zinc-500">Room for {q.capacity.toLocaleString()}</span></span><Status value={q.status} /><ChevronRight className="size-4 text-zinc-400" />
           </Link></li>
-        ))}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></> : <Empty icon={Ticket} title="No queues yet" action={isManager && <Button onClick={() => setCreating(true)}>Create a queue</Button>} />}</Loaded>
+        ))}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></> : <Empty icon={Ticket} title="No queues yet" action={manages && <Button onClick={() => setCreating(true)}>Create a queue</Button>} />}</Loaded>
       </Card>
       {creating && <Dialog title="New queue" onClose={() => setCreating(false)}>
         <form className="space-y-4" onSubmit={async (e) => { e.preventDefault(); const f = fields(e.currentTarget); if ((await send('POST', '/queues', { ...f, capacity: Number(f.capacity) })).ok) setCreating(false) }}>
@@ -40,7 +41,8 @@ export function Queues() {
 
 export function QueueDetail() {
   const { id } = useParams<{ id: string }>()
-  const { organization, isManager, isHelper, isParticipant } = useOrganization()
+  const { organization, showsCodes, takesPart, can } = useOrganization()
+  const manages = can('QUEUE_MANAGE')
   const queue = useGet<Queue>(`/queues/${id}`)
   const status = useGet<QueueStatus>(`/queues/${id}/status`, { every: 4_000 })
   const { send, busy } = useSend()
@@ -50,12 +52,12 @@ export function QueueDetail() {
       <>
         <PageTitle back={{ href: '/app/queues', label: 'Queues' }} title={q.name} hint={`${s.waiting} waiting. ${s.nowServing.length ? `Now serving ${s.nowServing.map((n) => `#${n}`).join(', ')}.` : 'Nobody is being served.'}`}><Status value={s.status} /></PageTitle>
         <div className="flex flex-wrap gap-2">
-          {isManager && <Button disabled={busy || s.waiting === 0} onClick={() => void send('POST', `/queues/${id}/call-next`)}>Call the next person</Button>}
-          {isHelper && s.status === 'OPEN' && q.presencePolicyId && <ButtonLink look="outline" href={`/display/queue/${id}`}><MonitorUp className="size-4" />Show the code</ButtonLink>}
-          {isManager && <Button look="outline" disabled={busy} onClick={() => void send('POST', `/queues/${id}/${s.status === 'OPEN' ? 'close' : 'open'}`)}>{s.status === 'OPEN' ? 'Stop new people joining' : 'Open the queue'}</Button>}
-          {isManager && <ButtonLink look="ghost" href={`/app/reports?occasion=${id}`}><FileText className="size-4" />Report</ButtonLink>}
+          {manages && <Button disabled={busy || s.waiting === 0} onClick={() => void send('POST', `/queues/${id}/call-next`)}>Call the next person</Button>}
+          {showsCodes && s.status === 'OPEN' && q.presencePolicyId && <ButtonLink look="outline" href={`/display/queue/${id}`}><MonitorUp className="size-4" />Show the code</ButtonLink>}
+          {manages && <Button look="outline" disabled={busy} onClick={() => void send('POST', `/queues/${id}/${s.status === 'OPEN' ? 'close' : 'open'}`)}>{s.status === 'OPEN' ? 'Stop new people joining' : 'Open the queue'}</Button>}
+          {can('REPORT_VIEW') && <ButtonLink look="ghost" href={`/app/reports?occasion=${id}`}><FileText className="size-4" />Report</ButtonLink>}
         </div>
-        {isParticipant && (s.mine ? (
+        {takesPart && (s.mine ? (
           <section className="relative overflow-hidden rounded-3xl bg-brand-800 p-6 text-white sm:p-8">
             <Rings className="-top-44 -right-52 size-[34rem]" />
             <div className="relative flex flex-wrap items-end justify-between gap-6">
@@ -66,7 +68,7 @@ export function QueueDetail() {
             </div>
           </section>
         ) : <Card className="flex flex-wrap items-center justify-between gap-4 p-5"><p className="text-sm">{s.status === 'OPEN' ? 'You are not in this queue.' : 'This queue is closed for now.'}</p>{s.status === 'OPEN' && <ButtonLink href={checkInPath('queue', id, organization.id)}>Join the queue</ButtonLink>}</Card>)}
-        {isManager && <Entries id={id} />}
+        {manages && <Entries id={id} />}
         {leaving && <Confirm title="Leave the queue?" action="Leave" busy={busy} onClose={() => setLeaving(false)} onConfirm={async () => { if ((await send('DELETE', `/queues/${id}/leave`)).ok) setLeaving(false) }}>You lose your place. Joining again puts you at the end.</Confirm>}
       </>
     )}</Loaded>}</Loaded>

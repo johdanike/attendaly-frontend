@@ -17,21 +17,21 @@ const BACK = { session: '/app/sessions/', event: '/app/events/', queue: '/app/qu
 /** The screen by the door. Codes change by themselves; it never shows who came. */
 export function Display({ kind, id }: { kind: Kind; id: string }) {
   const router = useRouter()
-  const { organization, isHelper } = useOrganization()
+  const { organization, showsCodes } = useOrganization()
   const subject = useGet<AttendanceSession | Event | Queue>(`${SOURCE[kind]}${id}`, { every: 10_000 })
   const queue = useGet<QueueStatus>(kind === 'queue' ? `/queues/${id}/status` : null, { every: 4_000 })
-  const rules = useAll<Policy>(isHelper ? '/presence/policies' : null)
+  const rules = useAll<Policy>(showsCodes ? '/presence/policies' : null)
   useAwake()
 
   const policyId = subject.data?.presencePolicyId
   const rule = rules.data?.find((r) => r.id === policyId)
   const methods = methodsOf(rule)
   const open = subject.data?.status === 'OPEN'
-  const active = open && isHelper && !!rule
+  const active = open && showsCodes && !!rule
   const qr = useCode('QR', active && methods.scan, policyId, id, organization.id)
   const pin = useCode('PIN', active && methods.type, policyId, id, organization.id)
 
-  if (!subject.data || (isHelper && !rules.data)) {
+  if (!subject.data || (showsCodes && !rules.data)) {
     const error = subject.error ?? rules.error
     return <div className="grid min-h-dvh place-items-center">{error ? <Failure error={error} retry={() => { void subject.refetch(); void rules.refetch() }} /> : <Loading />}</div>
   }
@@ -46,7 +46,7 @@ export function Display({ kind, id }: { kind: Kind; id: string }) {
       </header>
       <main className="flex flex-1 flex-col items-center justify-center gap-[3vmin] px-5 pb-8 text-center">
         <div><p className="text-[max(1rem,2.2vmin)] text-white/65">{organization.name}</p><h1 className="mt-1 text-[max(1.75rem,5.5vmin)] font-bold tracking-tight">{subject.data.name}</h1></div>
-        {!isHelper ? <p className="text-white/75">Ask an usher or a manager to show the code.</p>
+        {!showsCodes ? <p className="text-white/75">Ask an usher or a manager to show the code.</p>
           : !open ? <><p className="text-xl text-white/75">Check-in is not open.</p><ButtonLink look="light" href={BACK[kind] + id}>Go back</ButtonLink></>
           : !rule ? <p className="text-white/75">This needs no code.</p>
           : waiting ? (qr.error ?? pin.error) ? <p className="max-w-sm text-white/80">{(qr.error ?? pin.error)!.message} Trying again…</p> : <Loading label="Getting a code" />

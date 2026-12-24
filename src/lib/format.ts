@@ -28,3 +28,6 @@ export function clock(time: string) {
   const [hours = '0', minute = '00'] = time.split(':')
   return `${Number(hours) % 12 || 12}:${minute} ${Number(hours) < 12 ? 'am' : 'pm'}`
 }
+
+/** What someone is, in the organization's own words where it has them. */
+export const roleName = ({ role, roleName: own }: { role: string; roleName?: string }) => own ?? words(role)
