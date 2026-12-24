@@ -79,7 +79,7 @@ function CheckIns({ id, open }: { id: string; open: boolean }) {
   return (
     <Card>
       <CardTitle title="Checked in" />
-      <Loaded query={list}>{({ items, hasNext }) => items.length || page ? <div className="mt-3"><Rows>{items.map(({ user, details }) => <li key={details.id} className="flex items-center gap-3 px-5 py-3"><Avatar name={fullName(user)} /><p className="min-w-0 flex-1 truncate text-sm font-medium">{fullName(user)}</p><span className="text-[13px] text-zinc-500">{time(details.checkedInAt)}</span></li>)}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></div> : <Empty icon={CalendarDays} title="Nobody has checked in yet" />}</Loaded>
+      <Loaded query={list}>{({ items, hasNext }) => items.length || page ? <div className="mt-3"><Rows>{items.map(({ user, details }) => <li key={details.id} className="flex items-center gap-3 px-5 py-3"><Avatar name={fullName(user)} src={user?.pictureUrl} /><p className="min-w-0 flex-1 truncate text-sm font-medium">{fullName(user)}</p><span className="text-[13px] text-zinc-500">{time(details.checkedInAt)}</span></li>)}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></div> : <Empty icon={CalendarDays} title="Nobody has checked in yet" />}</Loaded>
     </Card>
   )
 }

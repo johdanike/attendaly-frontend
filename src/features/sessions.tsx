@@ -162,7 +162,7 @@ function Members({ session }: { session: AttendanceSession }) {
       <Loaded query={records}>{({ items, hasNext }) => items.length || page ? (
         <div className="mt-3"><Rows>{items.map(({ user, details: r }) => (
           <li key={r.id} className="flex items-center gap-3 px-5 py-3">
-            <Avatar name={fullName(user)} />
+            <Avatar name={fullName(user)} src={user?.pictureUrl} />
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{fullName(user)}</p><p className="text-[13px] text-zinc-500">{r.checkedInAt ? `In at ${time(r.checkedInAt)}` : 'Recorded by a manager'}{r.checkedOutAt && `, out at ${time(r.checkedOutAt)}`}</p></div>
             <Status value={r.status} />{user && <IconButton label={`Change ${fullName(user)}`} icon={Pencil} onClick={() => setMarking({ userId: r.userId, status: r.status })} />}
           </li>

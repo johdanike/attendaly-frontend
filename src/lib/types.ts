@@ -7,11 +7,11 @@ export type AttendanceStatus = 'PRESENT' | 'LATE' | 'EXCUSED' | 'ABSENT'
 export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'
 export type Factor = 'QR' | 'PIN' | 'GPS' | 'NETWORK' | 'DEVICE' | 'NFC' | 'BLE'
 
-export interface User { id: string; email: string; firstName: string; lastName: string; emailVerified: boolean; platformOperator: boolean; createdAt: string }
+export interface User { id: string; email: string; firstName: string; lastName: string; pictureUrl?: string; emailVerified: boolean; platformOperator: boolean; createdAt: string }
 export interface Organization { id: string; name: string; slug: string; type: OrganizationType; createdAt: string; role: Role }
 export interface Invitation { id: string; organizationId: string; organizationName: string; role: Role; expiresAt: string }
 export interface SentInvitation { id: string; email: string; role: Role; status: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'REVOKED'; createdAt: string; expiresAt: string }
-export interface Person { id: string; email: string; firstName: string; lastName: string }
+export interface Person { id: string; email: string; firstName: string; lastName: string; pictureUrl?: string }
 export interface WithUser<T> { user?: Person; details: T }
 export interface Membership { id: string; userId: string; role: Role; joinedAt: string }
 

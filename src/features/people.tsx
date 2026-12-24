@@ -38,7 +38,7 @@ export function People() {
           const mayTouch = m.details.userId !== me.id && (m.details.role !== 'OWNER' || role === 'OWNER')
           return (
             <li key={m.details.id} className="flex items-center gap-3 px-5 py-3.5">
-              <Avatar name={fullName(m.user)} />
+              <Avatar name={fullName(m.user)} src={m.user?.pictureUrl} />
               <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{fullName(m.user)}{m.details.userId === me.id && ' (you)'}</p><p className="truncate text-[13px] text-zinc-500">{m.user?.email}</p></div>
               {mayTouch ? <Button look="outline" size="sm" onClick={() => setChanging(m)}>{words(m.details.role)}</Button> : <span className="px-3 text-[13px] text-zinc-500">{words(m.details.role)}</span>}
               {mayTouch && <IconButton label={`Remove ${fullName(m.user)}`} icon={UserMinus} onClick={() => setRemoving(m)} />}

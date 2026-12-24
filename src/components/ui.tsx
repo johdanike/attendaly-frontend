@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, CircleAlert, Copy, LoaderCircle, X, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { ApiError } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { useToast } from './providers'
@@ -216,9 +216,13 @@ export function Tabs<T extends string>({ value, options, onChange }: { value: T;
     </div>
   )
 }
-export function Avatar({ name }: { name: string }) {
+/** Their picture, or their initials when there is none or it does not load. */
+export function Avatar({ name, src, large }: { name: string; src?: string; large?: boolean }) {
+  const [broken, setBroken] = useState<string>()
   const initials = name.split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase()
-  return <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-semibold text-brand-800 dark:bg-brand-500/25 dark:text-brand-100">{initials}</span>
+  const shape = cn('shrink-0 rounded-full', large ? 'size-20 text-2xl' : 'size-9 text-xs')
+  if (src && src !== broken) return <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setBroken(src)} className={cn(shape, 'bg-brand-100 object-cover dark:bg-brand-900')} />
+  return <span aria-hidden className={cn(shape, 'grid place-items-center bg-brand-100 font-semibold text-brand-800 dark:bg-brand-900 dark:text-brand-100')}>{initials}</span>
 }
 export function Code({ children, large }: { children: string; large?: boolean }) {
   const toast = useToast()

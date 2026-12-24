@@ -130,7 +130,7 @@ function OrganizationDialog({ id, onClose }: { id: string; onClose: () => void }
     <Dialog title={o.name} hint={`${words(o.type)}, ${count(o.members, 'member')}, since ${date(o.createdAt)}`} onClose={onClose}>
       {suspended && <p className="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:bg-rose-500/15 dark:text-rose-200">Suspended. Nobody can use it until you reactivate it.</p>}
       <h3 className="text-sm font-semibold">{owners.length === 1 ? 'Owner' : 'Owners'}</h3>
-      <ul className="mt-2 space-y-2">{owners.map((p) => <li key={p.id} className="flex items-center gap-3 text-sm"><Avatar name={fullName(p)} /><span className="min-w-0"><span className="block truncate font-medium">{fullName(p)}</span><a href={`mailto:${p.email}`} className="block truncate text-[13px] text-brand-700 hover:underline dark:text-brand-300">{p.email}</a></span></li>)}</ul>
+      <ul className="mt-2 space-y-2">{owners.map((p) => <li key={p.id} className="flex items-center gap-3 text-sm"><Avatar name={fullName(p)} src={p.pictureUrl} /><span className="min-w-0"><span className="block truncate font-medium">{fullName(p)}</span><a href={`mailto:${p.email}`} className="block truncate text-[13px] text-brand-700 hover:underline dark:text-brand-300">{p.email}</a></span></li>)}</ul>
       <h3 className="mt-6 text-sm font-semibold">Last 30 days</h3>
       <Loaded query={usage}>{(n) => <div className="-mt-2"><Usage of={n} /></div>}</Loaded>
       <div className="mt-6 flex justify-end">
@@ -156,7 +156,7 @@ export function PlatformUsers() {
       <PageTitle title="People" hint="Everyone with an Attendaly account." />
       <SearchList<PlatformUser> path="/platform/users" label="Find by name or email" statuses={[['ACTIVE', 'Active'], ['SUSPENDED', 'Suspended'], ['DEACTIVATED', 'Closed']]} empty={<Empty icon={Users} title="No accounts yet" />}>{(p) => (
         <li key={p.id} className="flex items-center gap-3 px-5 py-3.5">
-          <Avatar name={fullName(p)} />
+          <Avatar name={fullName(p)} src={p.pictureUrl} />
           <div className="min-w-0 flex-1"><p className="flex items-center gap-2 text-sm font-medium"><span className="truncate">{fullName(p)}</span><UserBadge of={p} /></p><p className="truncate text-[13px] text-zinc-500">{p.email}, since {date(p.createdAt)}</p></div>
           {p.status === 'SUSPENDED' ? <Button look="outline" size="sm" disabled={busy} onClick={() => void send('POST', `/platform/users/${p.id}/reactivate`)}>Reactivate</Button>
             : p.status === 'ACTIVE' && !p.platformOperator && <Button look="ghost" size="sm" onClick={() => setSuspending(p)}>Suspend</Button>}

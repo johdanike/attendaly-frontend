@@ -83,7 +83,7 @@ function Entries({ id }: { id: string }) {
       <CardTitle title="In the queue" />
       <Loaded query={entries}>{({ items, hasNext }) => items.length || page ? <div className="mt-3"><Rows>{items.map(({ user, details: e }) => (
         <li key={e.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
-          <span className="w-12 font-display text-lg font-semibold">#{e.queueNumber}</span><Avatar name={fullName(user)} />
+          <span className="w-12 font-display text-lg font-semibold">#{e.queueNumber}</span><Avatar name={fullName(user)} src={user?.pictureUrl} />
           <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{fullName(user)}</p><p className="text-[13px] text-zinc-500">Joined {time(e.joinedAt)}</p></div><Status value={e.status} />
           {e.status === 'CALLED' && <><Button size="sm" disabled={busy} onClick={() => move(e, 'serve')}>They are here</Button><Button look="outline" size="sm" disabled={busy} onClick={() => move(e, 'skip')}>Skip</Button></>}
           {e.status === 'SERVING' && <Button size="sm" disabled={busy} onClick={() => move(e, 'complete')}>Done</Button>}

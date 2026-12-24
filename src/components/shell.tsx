@@ -118,7 +118,7 @@ function Navigation({ isHere }: { isHere: (href: string) => boolean }) {
         ))}
       </nav>
       <div className="flex items-center gap-2.5 rounded-2xl bg-white/[0.07] p-2.5">
-        <Avatar name={fullName(user)} />
+        <Avatar name={fullName(user)} src={user.pictureUrl} />
         <div className="min-w-0 flex-1 text-white">
           <p className="truncate text-[13px] font-semibold">{fullName(user)}</p>
           <p className="text-xs text-white/55">{role.charAt(0) + role.slice(1).toLowerCase()}</p>
