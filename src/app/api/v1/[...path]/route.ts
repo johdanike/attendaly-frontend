@@ -18,7 +18,7 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
   const target = '/' + path.map(encodeURIComponent).join('/') + request.nextUrl.search
   const answer = await callBackend(request, target, body?.byteLength ? body : undefined)
   const headers = new Headers({ 'cache-control': 'no-store' })
-  for (const name of ['content-type', 'x-correlation-id', 'idempotent-replay']) {
+  for (const name of ['content-type', 'content-disposition', 'x-correlation-id', 'idempotent-replay']) {
     const value = answer.headers.get(name)
     if (value) headers.set(name, value)
   }

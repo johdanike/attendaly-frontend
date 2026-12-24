@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ApiError, request, SIGNED_OUT, signOut, type Page } from '@/lib/api'
+import { ApiError, download, request, SIGNED_OUT, signOut, type Page } from '@/lib/api'
 import { helpsAtDoor, manages, takesPart } from '@/lib/access'
 import type { Organization, User } from '@/lib/types'
 import { useToast } from './providers'
@@ -138,4 +138,23 @@ export function useSend() {
   }, [organizationId, queries, toast])
 
   return { send, busy }
+}
+
+/** Saves a file from the backend. `busy` says which one is on its way. */
+export function useDownload() {
+  const organizationId = useContext(SessionContext)?.organization?.id ?? null
+  const toast = useToast()
+  const [busy, setBusy] = useState<string | null>(null)
+  const start = async (path: string, name: string) => {
+    if (busy) return
+    setBusy(name)
+    try {
+      await download(path, organizationId)
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : 'The download failed. Please try again.', true)
+    } finally {
+      setBusy(null)
+    }
+  }
+  return { download: start, busy }
 }

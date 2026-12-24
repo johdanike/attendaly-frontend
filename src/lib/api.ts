@@ -28,6 +28,22 @@ export function newId(): string {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-')
 }
 
+/** Fetches a file the backend makes and hands it to the browser to save. */
+export async function download(path: string, organizationId?: string | null) {
+  const startedAt = Date.now()
+  const attempt = () => send(`/api/v1${path}`, { headers: organizationId ? { 'x-organization-id': organizationId } : {} })
+  let response = await attempt()
+  if (response.status === 401 && await refresh(startedAt)) response = await attempt()
+  if (response.status === 401) window.dispatchEvent(new Event(SIGNED_OUT))
+  if (!response.ok) await read(response)
+  const url = URL.createObjectURL(await response.blob())
+  const link = document.createElement('a')
+  link.href = url
+  link.download = /filename="([^"]+)"/.exec(response.headers.get('content-disposition') ?? '')?.[1] ?? 'attendaly-report'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
 export async function request<T>(method: Method, path: string, body?: unknown, organizationId?: string | null): Promise<Answer<T>> {
   const payload = body === undefined ? undefined : JSON.stringify(body)
   const headers: Record<string, string> = {}
