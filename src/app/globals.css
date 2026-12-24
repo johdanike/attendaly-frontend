@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/sora';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Sora Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #ecf8f8;
+  --color-brand-100: #d0eeee;
+  --color-brand-200: #a5dcde;
+  --color-brand-300: #6dc2c7;
+  --color-brand-400: #38a1a9;
+  --color-brand-500: #1d858f;
+  --color-brand-600: #116a75;
+  --color-brand-700: #0f5660;
+  --color-brand-800: #11464e;
+  --color-brand-900: #103a42;
+  --color-brand-950: #07242a;
+  --color-signal: #ffb547;
+
+  --animate-rise: rise 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-ring: ring 3.2s ease-out infinite;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes ring {
+  from { transform: scale(0.55); opacity: 0.7; }
+  to { transform: scale(1.25); opacity: 0; }
+}
+
+@layer base {
+  body { @apply bg-zinc-50 font-sans text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100; }
+  h1, h2, h3 { @apply font-display text-balance; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+  dialog { @apply m-auto; }
+  dialog::backdrop { @apply bg-brand-950/50 backdrop-blur-sm; }
+  html.dark { color-scheme: dark; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
