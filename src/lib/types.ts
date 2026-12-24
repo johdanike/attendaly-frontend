@@ -1,0 +1,66 @@
+/** What the backend sends. Empty fields are left out of its answers, hence the question marks. */
+export type Role = 'OWNER' | 'ADMIN' | 'USHER' | 'MEMBER'
+export type OrganizationType = 'UNIVERSITY' | 'SCHOOL' | 'COMPANY' | 'HOSPITAL' | 'CHURCH' | 'EVENT_ORGANIZER' | 'GOVERNMENT' | 'TRAINING_CENTER' | 'OTHER'
+export type SessionStatus = 'SCHEDULED' | 'OPEN' | 'CLOSED' | 'COMPLETED' | 'CANCELLED'
+export type EventStatus = 'DRAFT' | 'PUBLISHED' | 'OPEN' | 'CLOSED' | 'COMPLETED' | 'CANCELLED'
+export type AttendanceStatus = 'PRESENT' | 'LATE' | 'EXCUSED' | 'ABSENT'
+export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'
+export type Factor = 'QR' | 'PIN' | 'GPS' | 'NETWORK' | 'DEVICE' | 'NFC' | 'BLE'
+
+export interface User { id: string; email: string; firstName: string; lastName: string; emailVerified: boolean; createdAt: string }
+export interface Organization { id: string; name: string; slug: string; type: OrganizationType; createdAt: string; role: Role }
+export interface Invitation { id: string; organizationId: string; organizationName: string; role: Role; expiresAt: string }
+export interface SentInvitation { id: string; email: string; role: Role; status: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'REVOKED'; createdAt: string; expiresAt: string }
+export interface Person { id: string; email: string; firstName: string; lastName: string }
+export interface WithUser<T> { user?: Person; details: T }
+export interface Membership { id: string; userId: string; role: Role; joinedAt: string }
+
+export interface AttendanceSession {
+  id: string; name: string; locationId?: string; presencePolicyId?: string; startsAt: string; endsAt: string; lateAfter?: string
+  status: SessionStatus; guestCheckIn: boolean; childPickup: boolean; weeklyScheduleId?: string; opensAt?: string; closesAt?: string
+}
+export interface AttendanceRecord {
+  id: string; attendanceSessionId: string; userId: string; status: AttendanceStatus; checkedInAt?: string; checkedOutAt?: string; createdAt: string
+}
+export interface WeeklySchedule {
+  id: string; name: string; locationId?: string; presencePolicyId?: string; dayOfWeek: DayOfWeek; startTime: string; timeZone: string
+  durationMinutes: number; lateAfterMinutes?: number; opensMinutesBefore: number; guestCheckIn: boolean; childPickup: boolean
+}
+export interface Guest {
+  id: string; attendanceSessionId: string; kind: 'VISITOR' | 'CHILD'; name: string; phone?: string; guardianUserId?: string; guardianGuestId?: string
+  status: AttendanceStatus; firstVisit?: boolean; source: 'SELF' | 'GUARDIAN' | 'STAFF'; checkedInAt: string; usesPickupCode: boolean; pickedUpAt?: string
+}
+export interface Child { id: string; name: string; lastCheckedInAt: string; attendanceSessionId: string; pickupCode?: string; pickedUpAt?: string }
+export interface CheckInMethods { scan: boolean; type: boolean; either: boolean; location: boolean }
+export interface ConsentNotice { version: number; text: string }
+export interface GuestSession { sessionId: string; organizationName: string; sessionName: string; methods?: CheckInMethods; consent: ConsentNotice }
+export interface GuestReceipt { erasureToken: string; pickupCode?: string }
+export interface AddedGuests { guestIds: string[]; pickupCode?: string }
+
+export interface Location { id: string; name: string; latitude: number; longitude: number; radiusMeters: number; status: 'ACTIVE' | 'ARCHIVED' }
+export interface Policy {
+  id: string; name: string; locationId?: string; requireQr: boolean; requirePin: boolean; requireGeofence: boolean; scanOrType: boolean
+  geofenceRadiusMeters?: number; challengeExpirationSeconds: number
+}
+export interface Challenge { id: string; type: 'QR' | 'PIN'; pin?: string; expiresAt: string }
+export interface PresenceProgress { session: { id: string; status: string; expiresAt: string }; passed: Factor[]; remaining: Factor[] }
+
+export interface Queue { id: string; name: string; capacity: number; status: 'OPEN' | 'CLOSED'; presencePolicyId?: string; locationId?: string; createdAt: string }
+export type EntryStatus = 'WAITING' | 'CALLED' | 'SERVING' | 'SERVED' | 'EXITED' | 'SKIPPED'
+export interface QueueEntry { id: string; userId: string; queueNumber: number; status: EntryStatus; joinedAt: string }
+export interface QueueStatus {
+  queueId: string; name: string; status: 'OPEN' | 'CLOSED'; capacity: number; occupied: number; waiting: number; nowServing: number[]
+  mine?: { entryId: string; queueNumber: number; status: EntryStatus; position: number; estimatedWaitSeconds?: number }
+}
+export interface Event {
+  id: string; name: string; description?: string; locationId?: string; presencePolicyId?: string; startsAt: string; endsAt: string; status: EventStatus
+}
+export interface EventCheckIn { id: string; userId: string; checkedInAt: string }
+
+export interface Notification { id: string; title: string; body: string; readAt?: string; createdAt: string }
+export interface AuditRecord { id: string; actorId?: string; action: string; resourceType: string; occurredAt: string }
+export interface Analytics {
+  attendanceCheckIns: number; lateRate?: number; peakAttendanceDay?: string; presencesVerified: number; verificationFailureRate?: number
+  queueJoins: number; queueServed: number; queueAbandonmentRate?: number; averageWaitSeconds?: number; averageServiceSeconds?: number
+  eventCheckIns: number; guestCheckIns: number; guestFirstVisits: number
+}
