@@ -2,6 +2,7 @@
 
 import type { ComponentProps } from 'react'
 import type { Location, Policy } from '@/lib/types'
+import { Combobox } from './combobox'
 import { useAll } from './session'
 import { Select } from './ui'
 
@@ -18,12 +19,12 @@ export function RulePicker({ label = 'How people prove they are there', hint, ..
   )
 }
 
-export function PlacePicker({ label = 'Place', ...props }: Props) {
+/** Type to find a saved place. */
+export function PlacePicker({ defaultValue, required }: { defaultValue?: string; required?: boolean }) {
   const places = useAll<Location>('/locations')
+  const options = places.data?.filter((p) => p.status === 'ACTIVE' || p.id === defaultValue).map((p) => ({ value: p.id, label: p.name })) ?? []
   return (
-    <Select key={places.data ? 'ready' : 'loading'} label={label} name="locationId" {...props}>
-      <option value="">No particular place</option>
-      {places.data?.filter((p) => p.status === 'ACTIVE').map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-    </Select>
+    <Combobox key={places.data ? 'ready' : 'loading'} label="Place" name="locationId" options={options} defaultValue={defaultValue} required={required}
+      placeholder={options.length ? 'Start typing its name' : undefined} hint={places.data && !options.length ? 'You have no places yet. Add one under Places.' : undefined} />
   )
 }
