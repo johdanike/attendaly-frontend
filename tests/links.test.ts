@@ -1,3 +1,5 @@
+import jsQR from 'jsqr'
+import QRCode from 'qrcode'
 import { describe as group, expect, it } from 'vitest'
 import { safePath } from '@/lib/access'
 import { checkInPath, methodsOf, describe, pathFromCode } from '@/lib/check-in'
@@ -18,6 +20,20 @@ group('codes', () => {
     expect(pathFromCode(HERE + path, HERE)).toBe(path)
   })
   it.each([`https://evil.test/c/${ID}`, `${HERE}/app`, `${HERE}/c/${ID}/x`, `${HERE}/${ID}`, `${HERE}/c/nope`, 'WIFI:S:guest;;'])('ignores %s', (text) => expect(pathFromCode(text, HERE)).toBeNull())
+  it('can be read by a camera', () => {
+    const text = HERE + checkInPath('session', ID, ORG, ID)
+    const { modules } = QRCode.create(text, { errorCorrectionLevel: 'M' })
+    const scale = 4
+    const side = (modules.size + 8) * scale
+    const pixels = new Uint8ClampedArray(side * side * 4).fill(255)
+    for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
+      const column = Math.floor(x / scale) - 4
+      const row = Math.floor(y / scale) - 4
+      const inside = row >= 0 && column >= 0 && row < modules.size && column < modules.size
+      if (inside && modules.get(row, column)) pixels.fill(0, (y * side + x) * 4, (y * side + x) * 4 + 3)
+    }
+    expect(jsQR(pixels, side, side)?.data).toBe(text)
+  })
   it('are described by what the rule asks for', () => {
     const rule = { id: ID, name: 'Door', requireQr: false, requirePin: false, requireGeofence: true, scanOrType: true, challengeExpirationSeconds: 60 }
     expect(describe(methodsOf(rule))).toBe('Scan or type a code, and be there')
