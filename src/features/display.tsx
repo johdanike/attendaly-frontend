@@ -51,9 +51,9 @@ export function Display({ kind, id }: { kind: Kind; id: string }) {
           : !rule ? <p className="text-white/75">This needs no code.</p>
           : waiting ? (qr.error ?? pin.error) ? <p className="max-w-sm text-white/80">{(qr.error ?? pin.error)!.message} Trying again…</p> : <Loading label="Getting a code" />
           : (
-            <div className="flex flex-col items-center justify-center gap-[5vmin] lg:flex-row lg:gap-[8vmin]">
-              <div><Qr text={link(qr.code?.id)} label={`Scan to ${verb}`} className="size-[min(76vw,54vh)] rounded-3xl" /><p className="mt-4 text-[max(1rem,2.4vmin)] font-medium">Scan with your phone&apos;s camera</p></div>
-              {pin.code && <div><p className="text-[max(1rem,2.6vmin)] text-white/75">{methods.either ? 'Or open Attendaly and type' : methods.scan ? 'Then type' : 'And type'}</p><p className="mt-2 font-display text-[max(3.25rem,13vmin)] leading-none font-bold tracking-[0.08em] tabular-nums">{pin.code.pin}</p></div>}
+            <div className="flex flex-col items-center justify-center gap-[3.5vmin]">
+              <div><Qr text={link(qr.code?.id)} label={`Scan to ${verb}`} className="mx-auto size-[min(76vw,42vh)] rounded-3xl" /><p className="mt-4 text-[max(1rem,2.4vmin)] font-medium">Scan with your phone&apos;s camera</p></div>
+              {pin.code && <div><p className="text-[max(1rem,2.6vmin)] text-white/75">{methods.either ? 'Or open Attendaly and type' : methods.scan ? 'Then type' : 'And type'}</p><p className="mt-2 font-display -mr-[0.08em] text-[max(3rem,11vmin)] leading-none font-bold tracking-[0.08em] tabular-nums">{pin.code.pin}</p></div>}
             </div>
           )}
         {active && !waiting && <Countdown until={(pin.code ?? qr.code)!.expiresAt} seconds={rule!.challengeExpirationSeconds} />}

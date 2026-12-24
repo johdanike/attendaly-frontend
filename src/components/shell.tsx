@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  Activity, Baby, Bell, Building2, CalendarClock, CalendarDays, ChevronsUpDown, ClipboardCheck, History, House, LogOut, MapPin, Menu, Moon, Plus, ScanLine,
+  Activity, Baby, Bell, Building2, CalendarClock, CalendarDays, ChevronsUpDown, ClipboardCheck, FileText, History, House, LogOut, MapPin, Menu, Moon, Plus, ScanLine,
   Settings, ShieldCheck, Sun, Ticket, UserRound, Users, X, type LucideIcon,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -30,13 +30,14 @@ const GROUPS: [string, Item[]][] = [
     { href: '/app/weekly', label: 'Weekly sessions', icon: CalendarClock, for: 'manager' },
     { href: '/app/visitors', label: 'Visitors', icon: UserRound, for: 'manager' },
     { href: '/app/people', label: 'People', icon: Users, for: 'manager' },
+    { href: '/app/reports', label: 'Reports', icon: FileText, for: 'manager' },
     { href: '/app/places', label: 'Places', icon: MapPin, for: 'manager' },
     { href: '/app/rules', label: 'Check-in rules', icon: ShieldCheck, for: 'manager' },
     { href: '/app/activity', label: 'Activity log', icon: Activity, for: 'manager' },
   ]],
   ['Account', [
     { href: '/app/settings', label: 'Settings', icon: Settings },
-    { href: '/platform', label: 'Run Attendaly', icon: Building2, for: 'operator' },
+    { href: '/platform', label: 'Platform super admin', icon: Building2, for: 'operator' },
   ]],
 ]
 
@@ -169,11 +170,11 @@ function TopBar() {
   )
 }
 
-export function ThemeButton() {
+export function ThemeButton({ className }: { className?: string }) {
   const [dark, setDark] = useState(false)
   useEffect(() => setDark(document.documentElement.classList.contains('dark')), [])
   return (
-    <IconButton label={dark ? 'Use the light theme' : 'Use the dark theme'} icon={dark ? Sun : Moon} onClick={() => {
+    <IconButton className={className} label={dark ? 'Use the light theme' : 'Use the dark theme'} icon={dark ? Sun : Moon} onClick={() => {
       document.documentElement.classList.toggle('dark', !dark)
       localStorage.setItem('attendaly.theme', dark ? 'light' : 'dark')
       setDark(!dark)

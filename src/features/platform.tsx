@@ -142,7 +142,7 @@ function OrganizationDialog({ id, onClose }: { id: string; onClose: () => void }
 }
 
 function UserBadge({ of: p }: { of: PlatformUser }) {
-  if (p.platformOperator) return <Badge tone="brand">Runs Attendaly</Badge>
+  if (p.platformOperator) return <Badge tone="brand">Platform super admin</Badge>
   if (p.status === 'SUSPENDED') return <Status value={p.status} />
   if (p.status === 'DEACTIVATED') return <Badge>Closed</Badge>
   return p.emailVerified ? null : <Badge tone="warm">Not verified</Badge>

@@ -22,7 +22,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
   const { user, leave } = useSession()
   const isHere = (href: string) => (href === '/platform' ? path === href : path.startsWith(href))
   if (!user.platformOperator) {
-    return <main className="mx-auto max-w-lg px-4 pt-24"><Card><Empty icon={House} title="Nothing for you here" action={<ButtonLink look="outline" href="/app">Go to your organization</ButtonLink>}>This page is for the people who run Attendaly.</Empty></Card></main>
+    return <main className="mx-auto max-w-lg px-4 pt-24"><Card><Empty icon={House} title="Nothing for you here" action={<ButtonLink look="outline" href="/app">Go to your organization</ButtonLink>}>This page is for platform super admins.</Empty></Card></main>
   }
   return (
     <div className="min-h-dvh">

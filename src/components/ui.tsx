@@ -206,10 +206,10 @@ export function Pager({ page, hasNext, onPage }: { page: number; hasNext: boolea
 }
 export function Tabs<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (value: T) => void }) {
   return (
-    <div role="group" className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800">
+    <div role="group" className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl bg-zinc-100 p-1 [scrollbar-width:none] max-sm:gap-0 dark:bg-zinc-800">
       {options.map(([key, label]) => (
         <button key={key} type="button" aria-pressed={key === value} onClick={() => onChange(key)}
-          className={cn('h-9 shrink-0 rounded-lg px-3.5 text-[13px] font-medium transition-colors', key === value ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-950 dark:text-white' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white')}>
+          className={cn('h-9 shrink-0 rounded-lg px-3.5 text-[13px] font-medium transition-colors max-sm:px-[11px]', key === value ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-950 dark:text-white' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white')}>
           {label}
         </button>
       ))}
@@ -224,8 +224,8 @@ export function Code({ children, large }: { children: string; large?: boolean })
   const toast = useToast()
   return (
     <button type="button" onClick={() => void navigator.clipboard?.writeText(children).then(() => toast('Copied.'))} aria-label={`Copy ${children}`}
-      className={cn('inline-flex items-center gap-3 rounded-xl border border-dashed border-brand-400 bg-brand-50 font-display font-semibold tracking-[0.18em] text-brand-900 dark:bg-brand-500/10 dark:text-brand-100', large ? 'px-6 py-4 text-3xl' : 'px-3.5 py-2 text-base')}>
-      {children}<Copy className="size-4 opacity-60" aria-hidden />
+      className={cn('inline-flex items-center gap-3 rounded-xl border border-dashed border-brand-400 bg-brand-50 font-display font-semibold tracking-[0.18em] text-brand-900 dark:bg-brand-500/10 dark:text-brand-100', large ? 'relative w-full justify-center px-9 py-4 text-2xl sm:text-3xl' : 'px-3.5 py-2 text-base')}>
+      <span className={cn(large && '-mr-[0.18em]')}>{children}</span><Copy className={cn('size-4 opacity-60', large && 'absolute right-3')} aria-hidden />
     </button>
   )
 }
