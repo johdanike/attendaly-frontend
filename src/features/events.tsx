@@ -1,6 +1,6 @@
 'use client'
 
-import { CalendarDays, ChevronRight, MonitorUp, Plus } from 'lucide-react'
+import { CalendarDays, ChevronRight, FileText, MonitorUp, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useState } from 'react'
@@ -62,6 +62,7 @@ export function EventDetail() {
             {isManager && step && <Button look={e.status === 'OPEN' || e.status === 'CLOSED' ? 'outline' : 'primary'} disabled={busy} onClick={() => void move(step[0])}>{step[1]}</Button>}
             {isManager && e.status === 'CLOSED' && <Button look="outline" onClick={() => setAsking('complete')}>Mark as finished</Button>}
             {isManager && ['DRAFT', 'PUBLISHED', 'OPEN'].includes(e.status) && <Button look="ghost" onClick={() => setAsking('cancel')}>Cancel event</Button>}
+            {isManager && e.status !== 'DRAFT' && <ButtonLink look="ghost" href={`/app/reports?occasion=${id}`}><FileText className="size-4" />Report</ButtonLink>}
           </div>
           {e.description && <Card className="p-5 text-sm leading-relaxed whitespace-pre-line">{e.description}</Card>}
           {isManager && e.status !== 'DRAFT' && <CheckIns id={id} open={e.status === 'OPEN'} />}

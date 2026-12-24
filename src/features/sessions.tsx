@@ -1,6 +1,6 @@
 'use client'
 
-import { Baby, CalendarClock, ChevronRight, ClipboardCheck, MonitorUp, Pencil, Plus, Trash2, UserPlus, UserRound } from 'lucide-react'
+import { Baby, CalendarClock, ChevronRight, ClipboardCheck, FileText, MonitorUp, Pencil, Plus, Trash2, UserPlus, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useState } from 'react'
@@ -104,6 +104,7 @@ export function SessionDetail() {
           <div className="flex flex-wrap gap-2">
             {isHelper && s.status === 'OPEN' && s.presencePolicyId && <ButtonLink href={`/display/session/${s.id}`}><MonitorUp className="size-4" />Show the code</ButtonLink>}
             {isManager && <Lifecycle session={s} />}
+            {isManager && s.status !== 'SCHEDULED' && <ButtonLink look="ghost" href={`/app/reports?occasion=${s.id}`}><FileText className="size-4" />Report</ButtonLink>}
           </div>
           {isParticipant && <MyAttendance session={s} link={checkInPath('session', s.id, organization.id)} />}
           {isHelper && <>

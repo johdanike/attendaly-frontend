@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronRight, MonitorUp, Plus, Ticket } from 'lucide-react'
+import { ChevronRight, FileText, MonitorUp, Plus, Ticket } from 'lucide-react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useState } from 'react'
@@ -53,6 +53,7 @@ export function QueueDetail() {
           {isManager && <Button disabled={busy || s.waiting === 0} onClick={() => void send('POST', `/queues/${id}/call-next`)}>Call the next person</Button>}
           {isHelper && s.status === 'OPEN' && q.presencePolicyId && <ButtonLink look="outline" href={`/display/queue/${id}`}><MonitorUp className="size-4" />Show the code</ButtonLink>}
           {isManager && <Button look="outline" disabled={busy} onClick={() => void send('POST', `/queues/${id}/${s.status === 'OPEN' ? 'close' : 'open'}`)}>{s.status === 'OPEN' ? 'Stop new people joining' : 'Open the queue'}</Button>}
+          {isManager && <ButtonLink look="ghost" href={`/app/reports?occasion=${id}`}><FileText className="size-4" />Report</ButtonLink>}
         </div>
         {isParticipant && (s.mine ? (
           <section className="relative overflow-hidden rounded-3xl bg-brand-800 p-6 text-white sm:p-8">
