@@ -45,9 +45,9 @@ export async function download(path: string, organizationId?: string | null) {
 }
 
 export async function request<T>(method: Method, path: string, body?: unknown, organizationId?: string | null): Promise<Answer<T>> {
-  const payload = body === undefined ? undefined : JSON.stringify(body)
+  const payload = body === undefined || body instanceof Blob ? body : JSON.stringify(body)
   const headers: Record<string, string> = {}
-  if (payload !== undefined) headers['content-type'] = 'application/json'
+  if (payload !== undefined) headers['content-type'] = payload instanceof Blob ? payload.type : 'application/json'
   if (organizationId) headers['x-organization-id'] = organizationId
 
   const anonymous = path.startsWith('/auth/') || path.startsWith('/guest/')

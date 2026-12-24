@@ -1,15 +1,16 @@
 'use client'
 
 import { Activity, Baby, History, Trash2, UserRound } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import { PickupCode } from './door'
 import { GuestRow } from './sessions'
 import { useToast } from '@/components/providers'
 import { useAll, useGet, useSend, useSession, useOrganization } from '@/components/session'
 import { ThemeButton } from '@/components/shell'
-import { Button, Card, CardTitle, Confirm, Empty, fields, IconButton, Input, Loaded, PageTitle, Pager, Rows, Select, Status, Tabs } from '@/components/ui'
+import { Avatar, Button, Card, CardTitle, Confirm, Empty, fields, IconButton, Input, Loaded, PageTitle, Pager, Rows, Select, Status, Tabs } from '@/components/ui'
 import type { Page } from '@/lib/api'
 import { date, dateTime, fullName, time, words } from '@/lib/format'
+import { squarePicture } from '@/lib/picture'
 import type { AttendanceRecord, AttendanceSession, AuditRecord, Child, Guest, Membership, WithUser } from '@/lib/types'
 import { ORGANIZATION_TYPES } from './welcome'
 
@@ -77,6 +78,37 @@ export function ActivityLog() {
   )
 }
 
+function MyPicture() {
+  const { user } = useSession()
+  const { send, busy } = useSend()
+  const toast = useToast()
+  const input = useRef<HTMLInputElement>(null)
+  const [preparing, setPreparing] = useState(false)
+  async function choose(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = '' // so the same file can be chosen again
+    if (!file) return
+    setPreparing(true)
+    try {
+      await send('PUT', '/users/me/picture', await squarePicture(file))
+    } catch {
+      toast('That file could not be read. Choose a photo.', true)
+    } finally {
+      setPreparing(false)
+    }
+  }
+  return (
+    <div className="flex items-center gap-5 p-5">
+      <Avatar large name={fullName(user)} src={user.pictureUrl} />
+      <div className="flex flex-wrap gap-2">
+        <input ref={input} type="file" accept="image/*" aria-label="Choose a picture" className="sr-only" tabIndex={-1} onChange={(e) => void choose(e)} />
+        <Button look="outline" busy={busy || preparing} onClick={() => input.current?.click()}>{user.pictureUrl ? 'Change' : 'Add a picture'}</Button>
+        {user.pictureUrl && <Button look="ghost" disabled={busy || preparing} onClick={() => void send('DELETE', '/users/me/picture')}>Remove</Button>}
+      </div>
+    </div>
+  )
+}
+
 export function SettingsPage() {
   const { user, leave } = useSession()
   const { organization, isManager } = useOrganization()
@@ -87,6 +119,7 @@ export function SettingsPage() {
     <>
       <PageTitle title="Settings" hint={`${user.email}, since ${date(user.createdAt)}.`}><ThemeButton /><Button look="outline" onClick={() => void leave()}>Sign out</Button></PageTitle>
       <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Card><CardTitle title="Your picture" hint="People in your organizations see it." /><MyPicture /></Card>
         <Card><CardTitle title="Your name" /><form className="space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); void send('PUT', '/users/me', fields(e.currentTarget)) }}>
           <Input label="First name" name="firstName" required maxLength={100} defaultValue={user.firstName} autoComplete="given-name" /><Input label="Last name" name="lastName" required maxLength={100} defaultValue={user.lastName} autoComplete="family-name" /><Button type="submit" busy={busy}>Save name</Button>
         </form></Card>
