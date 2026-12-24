@@ -6,6 +6,7 @@ const format = (options: Intl.DateTimeFormatOptions) => {
 export const time = format({ hour: 'numeric', minute: '2-digit', hour12: true })
 export const day = format({ weekday: 'short', day: 'numeric', month: 'short' })
 export const date = format({ day: 'numeric', month: 'short', year: 'numeric' })
+export const monthYear = format({ month: 'long', year: 'numeric' })
 export const dateTime = (value: Moment) => (value ? `${day(value)}, ${time(value)}` : '—')
 
 export const words = (value: string) => {

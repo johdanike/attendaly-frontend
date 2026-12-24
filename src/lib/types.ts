@@ -65,6 +65,18 @@ export interface Analytics {
   eventCheckIns: number; guestCheckIns: number; guestFirstVisits: number
 }
 
+export type ReportSection = 'MEMBERS' | 'VISITORS' | 'EVENTS' | 'QUEUES'
+export interface SectionReport {
+  section: ReportSection; totals: { total: number; attended: number; people: number }; statuses: { status: string; total: number }[]
+  periods: { start: string; total: number; attended: number }[]; occasions: { id: string; name: string; at: string; total: number; attended: number }[]
+}
+/** Without dates when it is about one session, event or queue. */
+export interface Report { organizationName: string; from?: string; to?: string; monthly: boolean; sections: SectionReport[] }
+export interface ReportLine {
+  user?: Person
+  details: { id: string; occasionId: string; occasion: string; at: string; userId?: string; name?: string; phone?: string; type?: string; status: string; startedAt?: string; endedAt?: string }
+}
+
 /** For the people who run Attendaly: names and totals, never what happens inside an organization. */
 export interface PlatformUser extends Person { status: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'; emailVerified: boolean; platformOperator: boolean; createdAt: string }
 export interface UserStatistics { active: number; suspended: number; closed: number; unverified: number; joinedRecently: number }
