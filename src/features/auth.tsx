@@ -21,11 +21,11 @@ export function AuthFrame({ title, hint, children, footer }: { title: string; hi
   return (
     <div className="grid min-h-dvh bg-white lg:grid-cols-[1.05fr_1fr] dark:bg-zinc-950">
       <aside className="relative hidden overflow-hidden bg-brand-800 p-10 text-white lg:flex lg:flex-col">
-        <Rings className="-right-64 -bottom-64 size-[52rem]" />
+        <Rings alive className="-right-64 -bottom-64 size-[52rem]" />
         <Link href="/" className="relative self-start"><Logo light /></Link>
         <div className="relative mt-auto mb-auto max-w-md">
           <p className="font-display text-[42px] leading-[1.08] font-bold tracking-tight text-balance">Know who was really there.</p>
-          <p className="mt-5 text-base leading-relaxed text-white/75">Attendance, queues and events for one place or many. People scan or type a code when they arrive, and you see it happen.</p>
+          <p className="mt-5 text-base leading-relaxed text-white/75">People scan a code as they arrive. You see who is here.</p>
         </div>
       </aside>
       <main className="flex flex-col px-5 py-6 sm:px-10">
@@ -92,7 +92,7 @@ export function Register({ next }: { next?: string }) {
     router.push(`/verify-email${next ? `?next=${encodeURIComponent(next)}` : ''}`)
   }
   return (
-    <AuthFrame title="Create your account" hint="One account works for every organization you belong to." footer={<>Already have one? <A href={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`}>Sign in</A></>}>
+    <AuthFrame title="Create your account" hint="One account for all your organizations." footer={<>Already have one? <A href={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`}>Sign in</A></>}>
       <form method="post" onSubmit={(e) => void submit(e)} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="First name" name="firstName" autoComplete="given-name" required maxLength={100} />
@@ -122,7 +122,7 @@ export function VerifyEmail({ next }: { next?: string }) {
     if ((await send('POST', '/auth/verify-email', { email, code })).ok) router.push(`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`)
   }
   return (
-    <AuthFrame title="Check your email" hint="We sent you a six-digit code. It works for 15 minutes." footer={<A href="/login">Back to sign in</A>}>
+    <AuthFrame title="Check your email" hint="Enter the six-digit code we sent. It works for 15 minutes." footer={<A href="/login">Back to sign in</A>}>
       <form method="post" onSubmit={(e) => void submit(e)} className="space-y-4">
         <Input label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <Input label="Code" name="code" inputMode="numeric" autoComplete="one-time-code" required maxLength={10} className="text-center font-display text-xl tracking-[0.4em] sm:text-xl" />
@@ -144,7 +144,7 @@ export function ForgotPassword() {
     )
   }
   return (
-    <AuthFrame title="Forgot your password?" hint="We will email you a link to choose a new one." footer={<A href="/login">Back to sign in</A>}>
+    <AuthFrame title="Forgot your password?" hint="We will email you a link." footer={<A href="/login">Back to sign in</A>}>
       <form method="post" className="space-y-4" onSubmit={async (e) => { e.preventDefault(); if ((await send('POST', '/auth/forgot-password', fields(e.currentTarget), { quiet: true })).ok) setSent(true) }}>
         <Input label="Email" name="email" type="email" autoComplete="email" required maxLength={254} />
         <Button type="submit" size="lg" busy={busy} className="w-full">Send the link</Button>
@@ -167,7 +167,7 @@ export function ResetPassword() {
     return <AuthFrame title="This link does not work" hint="It may be incomplete or already used."><ButtonLink href="/forgot-password" size="lg" className="w-full">Get a new link</ButtonLink></AuthFrame>
   }
   return (
-    <AuthFrame title="Choose a new password" hint="This signs you out everywhere else.">
+    <AuthFrame title="Choose a new password" hint="You will be signed out everywhere else.">
       <form method="post" className="space-y-4" onSubmit={async (e) => {
         e.preventDefault()
         const newPassword = String(new FormData(e.currentTarget).get('password'))

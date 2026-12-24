@@ -20,13 +20,44 @@
   --color-brand-900: #103a42;
   --color-brand-950: #07242a;
   --color-signal: #ffb547;
+  --color-honey-100: #ffefcf;
+  --color-honey-200: #ffdf9e;
+  --color-honey-400: #ffb547;
+  --color-honey-800: #7a4706;
+
+  /* Greys with a little warmth in them */
+  --color-zinc-50: #faf9f7;
+  --color-zinc-100: #f4f2ef;
+  --color-zinc-200: #e7e4df;
+  --color-zinc-300: #d5d1ca;
+  --color-zinc-400: #a29d95;
+  --color-zinc-500: #716c65;
+  --color-zinc-600: #55514b;
+  --color-zinc-700: #423f3a;
+  --color-zinc-800: #292724;
+  --color-zinc-900: #1b1a18;
+  --color-zinc-950: #0f0e0d;
 
   --animate-rise: rise 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-grow: grow 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-ripple: ripple 10s cubic-bezier(0.2, 0.6, 0.4, 1) infinite both;
+  --animate-orbit: orbit 80s linear infinite;
   --animate-ring: ring 3.2s ease-out infinite;
 }
 
 @keyframes rise {
   from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes grow {
+  from { transform: scaleY(0); }
+}
+@keyframes ripple {
+  from { transform: scale(0.04); opacity: 0; }
+  20% { opacity: 0.35; }
+  to { transform: scale(1); opacity: 0; }
+}
+@keyframes orbit {
+  to { transform: rotate(360deg); }
 }
 @keyframes ring {
   from { transform: scale(0.55); opacity: 0.7; }
@@ -41,6 +72,13 @@
   dialog { @apply m-auto; }
   dialog::backdrop { @apply bg-brand-950/50 backdrop-blur-sm; }
   html.dark { color-scheme: dark; }
+}
+
+/* Eases things in as they are scrolled to, where the browser can; elsewhere they are simply there */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal { animation: rise 1s ease-out both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
