@@ -4,8 +4,8 @@ import { Baby, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { useAll, useGet, useOrganization, useSend } from '@/components/session'
 import { Badge, Button, Card, Check, Code, Confirm, Dialog, DialogActions, Empty, fields, IconButton, Input, Loaded, Rows, Tabs } from '@/components/ui'
-import { time } from '@/lib/format'
-import type { AddedGuests, AttendanceSession, ConsentNotice, Guest } from '@/lib/types'
+import { fullName, time } from '@/lib/format'
+import type { AddedGuests, AttendanceSession, ConsentNotice, Guest, Membership, WithUser } from '@/lib/types'
 
 export const PHONE = { type: 'tel', autoComplete: 'tel', maxLength: 20, pattern: '\\s*\\+?[0-9][0-9 \\(\\)\\-]{5,18}\\s*', title: 'Digits, spaces and an optional +' } as const
 
@@ -63,7 +63,8 @@ export function AddGuest({ session, onClose }: { session: AttendanceSession; onC
 
 /** Hands children back. The code finds a family without showing staff anyone's code. */
 export function PickupDesk({ session }: { session: AttendanceSession }) {
-  const { isManager } = useOrganization()
+  const { organization, isManager } = useOrganization()
+  const people = useAll<WithUser<Membership>>(isManager ? `/organizations/${organization.id}/members` : null)
   const guests = useAll<Guest>(`/attendance/sessions/${session.id}/guests`)
   const { send, busy } = useSend()
   const [code, setCode] = useState('')
@@ -72,6 +73,12 @@ export function PickupDesk({ session }: { session: AttendanceSession }) {
   const children = guests.data?.filter((g) => g.usesPickupCode) ?? []
   const waiting = children.filter((g) => !g.pickedUpAt)
   const family = children.filter((g) => found?.includes(g.id))
+  /** Who brought the child. Two children can share a name. Ushers do not see the member list, so for members it stays general. */
+  const broughtBy = (child: Guest) => {
+    const visitor = guests.data?.find((g) => g.id === child.guardianGuestId)?.name
+    const member = people.data?.find((p) => p.details.userId === child.guardianUserId)
+    return visitor ?? (member ? fullName(member.user) : child.guardianUserId ? 'a member' : 'our team')
+  }
   const reset = () => { setCode(''); setFound(null) }
 
   return (
@@ -90,11 +97,11 @@ export function PickupDesk({ session }: { session: AttendanceSession }) {
       <Card>
         <h2 className="px-5 pt-5 text-[15px] font-semibold">Still waiting{guests.data && ` (${waiting.length})`}</h2>
         <Loaded query={guests}>{() => waiting.length ? <div className="mt-3"><Rows>{waiting.map((g) => (
-          <li key={g.id} className="flex items-center gap-3 px-5 py-3"><Baby className="size-4 text-zinc-400" /><p className="min-w-0 flex-1 truncate text-sm font-medium">{g.name}</p>{isManager && <Button look="ghost" size="sm" onClick={() => setOverride(g)}>No code</Button>}</li>
+          <li key={g.id} className="flex items-center gap-3 px-5 py-3"><Baby className="size-4 text-zinc-400" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{g.name}</p><p className="truncate text-[13px] text-zinc-500">Checked in by {broughtBy(g)}, {time(g.checkedInAt)}</p></div>{isManager && <Button look="ghost" size="sm" onClick={() => setOverride(g)}>No code</Button>}</li>
         ))}</Rows></div> : <Empty icon={Baby} title="No children waiting" />}</Loaded>
       </Card>
       {override && <Confirm title={`Hand over ${override.name} without a code?`} action="Hand over" busy={busy} onClose={() => setOverride(null)} onConfirm={async () => { if ((await send('POST', `/attendance/guests/${override.id}/pick-up`, { withoutCode: true })).ok) setOverride(null) }}>
-        Only do this when you know the person collecting. The activity log records that no code was given, and that it was you.</Confirm>}
+        Checked in by {broughtBy(override)}. Only do this when you know the person collecting. The activity log records that no code was given, and that it was you.</Confirm>}
     </div>
   )
 }

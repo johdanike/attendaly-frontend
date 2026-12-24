@@ -30,7 +30,7 @@ export function Overview() {
           <div className="relative">
             <p className="text-sm font-medium text-signal">Open now{live.closesAt ? `, until ${time(live.closesAt)}` : ''}</p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight">{live.name}</h2>
-            <p className="mt-1.5 text-sm text-white/70">Started {dateTime(live.startsAt)}</p>
+            <p className="mt-1.5 text-sm text-white/70">{dateTime(live.startsAt)} to {time(live.endsAt)}</p>
             <div className="mt-6 flex flex-wrap gap-2">
               {isParticipant && <ButtonLink look="light" href={checkInPath('session', live.id, organization.id)}>Check in</ButtonLink>}
               {isHelper && live.presencePolicyId && <ButtonLink look={isParticipant ? 'glass' : 'light'} href={`/display/session/${live.id}`}>Show the code</ButtonLink>}

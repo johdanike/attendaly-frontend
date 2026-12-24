@@ -87,7 +87,7 @@ export function SessionDetail() {
   const { id } = useParams<{ id: string }>()
   const { organization, isManager, isHelper, isParticipant } = useOrganization()
   const session = useGet<AttendanceSession>(`/attendance/sessions/${id}`, { every: 15_000 })
-  const rules = useAll<Policy>(isHelper ? '/presence/policies' : null)
+  const rules = useAll<Policy>('/presence/policies')
   const places = useAll<Location>('/locations')
   const [tab, setTab] = useState<Tab>(isManager ? 'members' : 'guests')
   const tabs: [Tab, string][] = [...(isManager ? [['members', 'Members'] as [Tab, string]] : []), ['guests', 'Visitors and children'], ...(session.data?.childPickup ? [['pickup', 'Pickup'] as [Tab, string]] : [])]

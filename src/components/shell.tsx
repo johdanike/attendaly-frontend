@@ -87,7 +87,7 @@ function Navigation({ isHere }: { isHere: (href: string) => boolean }) {
     <div className="flex h-full flex-col gap-6 px-4 py-5">
       <Link href="/app" className="px-2"><Logo light /></Link>
       <Switcher />
-      <nav aria-label="Main" className="-mx-1 flex-1 space-y-6 overflow-y-auto px-1 [scrollbar-width:thin]">
+      <nav aria-label="Main" className="-mx-1 flex-1 space-y-6 overflow-y-auto px-1 [scrollbar-color:transparent_transparent] [scrollbar-width:thin] hover:[scrollbar-color:rgb(255_255_255/0.25)_transparent]">
         {GROUPS.map(([label, items]) => items.some(allowed) && (
           <div key={label}>
             <p className="mb-1.5 px-3 text-xs font-medium text-white/45">{label}</p>

@@ -73,7 +73,7 @@ function Invitations({ base }: { base: string }) {
           <Mail className="size-4 text-zinc-400" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{i.email}</p><p className="text-[13px] text-zinc-500">{words(i.role)}, {i.status === 'PENDING' ? `open until ${date(i.expiresAt)}` : `sent ${date(i.createdAt)}`}</p></div>
           <Status value={i.status} />{i.status === 'PENDING' && <Button look="ghost" size="sm" disabled={busy} onClick={() => void send('DELETE', `${base}/invitations/${i.id}`)}>Withdraw</Button>}
         </li>
-      ))}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></div> : <Empty icon={Users} title="No invitations sent">Invite people by email, or share a join code.</Empty>}</Loaded>
+      ))}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></div> : <Empty icon={Users} title="No open invitations">Invite people by email, or share a join code.</Empty>}</Loaded>
     </Card>
   )
 }

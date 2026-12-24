@@ -1,5 +1,6 @@
 'use client'
 
+import { useQueryClient } from '@tanstack/react-query'
 import { MailCheck } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -43,6 +44,7 @@ const A = ({ href, children }: { href: string; children: ReactNode }) => <Link h
 
 export function Login({ next }: { next?: string }) {
   const router = useRouter()
+  const queries = useQueryClient()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -52,6 +54,7 @@ export function Login({ next }: { next?: string }) {
     setBusy(true)
     try {
       await signIn(email, password)
+      queries.clear() // nothing fetched while signed out, or as someone else, may linger
       router.replace(safePath(next))
     } catch (e) {
       setBusy(false)

@@ -7,7 +7,6 @@ import { ApiError } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { useToast } from './providers'
 
-
 const LOOKS = {
   primary: 'bg-brand-600 text-white shadow-sm hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 dark:hover:text-brand-950',
   outline: 'border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800',
@@ -206,7 +205,7 @@ export function Pager({ page, hasNext, onPage }: { page: number; hasNext: boolea
 }
 export function Tabs<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (value: T) => void }) {
   return (
-    <div role="group" className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800">
+    <div role="group" className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800">
       {options.map(([key, label]) => (
         <button key={key} type="button" aria-pressed={key === value} onClick={() => onChange(key)}
           className={cn('h-9 shrink-0 rounded-lg px-3.5 text-[13px] font-medium transition-colors', key === value ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-950 dark:text-white' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white')}>

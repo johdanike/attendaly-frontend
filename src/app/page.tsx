@@ -17,7 +17,7 @@ export default function Home() {
   return (
     <div className="min-h-dvh bg-white dark:bg-zinc-950">
       <section className="relative overflow-hidden bg-brand-800 text-white">
-        <Rings className="-top-24 -right-72 size-[56rem] sm:-right-40" />
+        <Rings className="-top-[21rem] -right-[28rem] size-[56rem] lg:-top-24 lg:-right-40" />
         <header className="relative mx-auto flex max-w-6xl items-center justify-between px-5 py-5"><Logo light /><ButtonLink look="glass" href="/login">Sign in</ButtonLink></header>
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-20 sm:pt-20 sm:pb-28 lg:grid-cols-[1.4fr_1fr]">
           <div className="animate-rise">

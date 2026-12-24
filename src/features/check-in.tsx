@@ -22,12 +22,16 @@ export interface CheckInLink { kind: Kind; id: string; organizationId?: string; 
 
 /** Where every scanned code leads, for members and for people without an account alike. */
 export function CheckIn(link: CheckInLink) {
+  // Being signed out is an answer, not an error: errors are retried, which would clear a half-filled form
   const me = useQuery({
-    queryKey: ['me'], queryFn: async () => (await request<User>('GET', '/users/me')).data,
-    retry: (count, error) => count < 2 && !(error instanceof ApiError && error.status === 401),
+    queryKey: ['signed-in'], staleTime: Infinity,
+    queryFn: () => request<User>('GET', '/users/me').then(() => true, (error: unknown) => {
+      if (error instanceof ApiError && error.status === 401) return false
+      throw error
+    }),
   })
-  if (me.data) return <SessionProvider organizationId={link.organizationId}><SignedIn {...link} /></SessionProvider>
-  if (me.error instanceof ApiError && me.error.status === 401) return <Visitor {...link} />
+  if (me.data === true) return <SessionProvider organizationId={link.organizationId}><SignedIn {...link} /></SessionProvider>
+  if (me.data === false) return <Visitor {...link} />
   return <Frame>{me.error ? <Failure error={me.error} retry={() => void me.refetch()} /> : <Loading />}</Frame>
 }
 
