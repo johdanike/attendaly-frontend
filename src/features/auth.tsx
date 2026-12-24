@@ -28,13 +28,21 @@ export function AuthFrame({ title, hint, children, footer }: { title: string; hi
           <p className="mt-5 text-base leading-relaxed text-white/75">People scan a code as they arrive. You see who is here.</p>
         </div>
       </aside>
-      <main className="flex flex-col px-5 py-6 sm:px-10">
-        <div className="flex items-center justify-between"><Link href="/" className="lg:invisible"><Logo /></Link><ThemeButton /></div>
-        <div className="mx-auto flex w-full max-w-[400px] flex-1 animate-rise flex-col justify-center py-10">
-          <h1 className="text-[26px] font-semibold tracking-tight">{title}</h1>
-          {hint && <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">{hint}</p>}
-          <div className="mt-7">{children}</div>
-          {footer && <div className="mt-6 text-center text-sm text-zinc-500 dark:text-zinc-400">{footer}</div>}
+      {/* On a phone the title sits on the brand's colour and the form on a sheet below it; on a wide screen the panel beside does that job */}
+      <main className="relative flex flex-col bg-brand-800 lg:justify-center lg:bg-transparent lg:px-10 lg:py-20">
+        <header className="relative overflow-hidden px-5 pt-5 pb-16 text-white sm:px-10 lg:static lg:mx-auto lg:w-full lg:max-w-[400px] lg:overflow-visible lg:p-0 lg:text-inherit">
+          <Rings alive="ripple" className="-top-48 -right-56 size-[34rem] lg:hidden" />
+          <div className="relative flex items-center justify-between lg:absolute lg:top-6 lg:right-10"><Link href="/" className="lg:hidden"><Logo light /></Link><ThemeButton className="max-lg:text-white/80! max-lg:hover:bg-white/10!" /></div>
+          <div className="relative mx-auto mt-12 max-w-[400px] animate-rise lg:mt-0">
+            <h1 className="text-[32px] leading-tight font-semibold tracking-tight lg:text-[26px]">{title}</h1>
+            {hint && <p className="mt-2 text-[15px] text-white/75 lg:mt-1.5 lg:text-sm lg:text-zinc-500 lg:dark:text-zinc-400">{hint}</p>}
+          </div>
+        </header>
+        <div className="relative -mt-8 flex-1 rounded-t-[2rem] bg-white px-5 pt-8 pb-10 sm:px-10 lg:mx-auto lg:mt-0 lg:w-full lg:max-w-[400px] lg:flex-none lg:rounded-none lg:bg-transparent lg:px-0 lg:pt-7 lg:pb-0 dark:bg-zinc-950 lg:dark:bg-transparent">
+          <div className="mx-auto max-w-[400px] animate-rise">
+            {children}
+            {footer && <div className="mt-6 text-center text-sm text-zinc-500 dark:text-zinc-400">{footer}</div>}
+          </div>
         </div>
       </main>
     </div>
@@ -67,7 +75,7 @@ export function Login({ next }: { next?: string }) {
   }
   const after = next ? `?next=${encodeURIComponent(next)}` : ''
   return (
-    <AuthFrame title="Welcome back" hint="Sign in to your account." footer={<>New here? <A href={`/register${after}`}>Create an account</A></>}>
+    <AuthFrame title="Welcome back" hint="Good to see you again." footer={<>New here? <A href={`/register${after}`}>Create an account</A></>}>
       <form method="post" onSubmit={(e) => void submit(e)} className="space-y-4">
         <Input label="Email" name="email" type="email" autoComplete="email" required maxLength={254} />
         <Input label="Password" name="password" type="password" autoComplete="current-password" required maxLength={200} />
@@ -92,7 +100,7 @@ export function Register({ next }: { next?: string }) {
     router.push(`/verify-email${next ? `?next=${encodeURIComponent(next)}` : ''}`)
   }
   return (
-    <AuthFrame title="Create your account" hint="One account for all your organizations." footer={<>Already have one? <A href={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`}>Sign in</A></>}>
+    <AuthFrame title="Create your account" hint="One account, everywhere you show up." footer={<>Already have one? <A href={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`}>Sign in</A></>}>
       <form method="post" onSubmit={(e) => void submit(e)} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="First name" name="firstName" autoComplete="given-name" required maxLength={100} />

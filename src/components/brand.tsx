@@ -18,13 +18,13 @@ const RADII = [170, 280, 390]
 const ARRIVALS: [number, number, number, number, string][] = [
   [170, 215, 6, 100, 'fill-white'], [280, 160, 7, 160, 'fill-honey-400'],
 ]
-/** The brand's backdrop: rings spreading from a point near the edge. Alive, a slow ripple goes out and people circle in. */
-export function Rings({ className, alive }: { className?: string; alive?: boolean }) {
+/** The brand's backdrop: rings spreading from a point near the edge. Alive, a slow ripple goes out and people circle in; `ripple` leaves the people out, for behind text. */
+export function Rings({ className, alive }: { className?: string; alive?: boolean | 'ripple' }) {
   return (
     <svg viewBox="0 0 800 800" fill="none" aria-hidden className={cn('pointer-events-none absolute text-white', className)}>
       {RADII.map((r, i) => <circle key={r} cx="400" cy="400" r={r} stroke="currentColor" strokeWidth="1.5" opacity={0.24 - i * 0.07} />)}
       {alive && <circle cx="400" cy="400" r="398" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" className="origin-center animate-ripple" />}
-      {alive && ARRIVALS.map(([ring, angle, size, seconds, colour]) => (
+      {alive === true && ARRIVALS.map(([ring, angle, size, seconds, colour]) => (
         <g key={`${ring}-${angle}`} transform={`rotate(${angle} 400 400)`}><circle cx={400 + ring} cy="400" r={size} className={cn('origin-center animate-orbit [transform-box:view-box]', colour)} style={{ animationDuration: `${seconds}s` }} /></g>
       ))}
       <circle cx="400" cy="400" r="12" className="fill-signal" />
