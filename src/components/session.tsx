@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ApiError, download, request, SIGNED_OUT, signOut, type Page } from '@/lib/api'
 import { helpsAtDoor, manages, takesPart } from '@/lib/access'
+import { dropForeignPush, turnOffPush } from '@/lib/push'
 import type { Organization, User } from '@/lib/types'
 import { useToast } from './providers'
 import { Failure, Loading } from './ui'
@@ -43,6 +44,8 @@ export function SessionProvider({ children, organizationId }: { children: ReactN
   const organizations = useQuery({
     queryKey: ['organizations'], enabled: !!user.data, queryFn: async () => (await request<Organization[]>('GET', '/organizations')).data,
   })
+  const userId = user.data?.id
+  useEffect(() => { if (userId) void dropForeignPush(userId) }, [userId])
   const [chosen, setChosen] = useState<string | null>(null)
   useEffect(() => setChosen(localStorage.getItem(CHOSEN)), [])
 
@@ -57,6 +60,7 @@ export function SessionProvider({ children, organizationId }: { children: ReactN
 
   const choose = useCallback((id: string) => { localStorage.setItem(CHOSEN, id); setChosen(id) }, [])
   const leave = useCallback(async () => {
+    await turnOffPush()
     await signOut()
     localStorage.removeItem(CHOSEN)
     queries.clear()

@@ -1,7 +1,7 @@
 'use client'
 
 import { Activity, Baby, History, Trash2, UserRound } from 'lucide-react'
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { PickupCode } from './door'
 import { GuestRow } from './sessions'
 import { useToast } from '@/components/providers'
@@ -11,6 +11,7 @@ import { Avatar, Button, Card, CardTitle, Confirm, Empty, fields, IconButton, In
 import type { Page } from '@/lib/api'
 import { date, dateTime, fullName, time, words } from '@/lib/format'
 import { squarePicture } from '@/lib/picture'
+import { pushState, turnOffPush, turnOnPush, type PushState } from '@/lib/push'
 import type { AttendanceRecord, AttendanceSession, AuditRecord, Child, Guest, Membership, WithUser } from '@/lib/types'
 import { ORGANIZATION_TYPES } from './welcome'
 
@@ -109,6 +110,35 @@ function MyPicture() {
   )
 }
 
+/** Hidden while the backend has no keys for it. */
+function DeviceNotifications() {
+  const { user } = useSession()
+  const settings = useGet<{ publicKey?: string }>('/notifications/push')
+  const toast = useToast()
+  const [state, setState] = useState<PushState>()
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { void pushState(user.id).then(setState) }, [user.id])
+  const key = settings.data?.publicKey
+  if (!key || !state) return null
+  async function change() {
+    setBusy(true)
+    try {
+      if (state === 'on') { await turnOffPush(); setState('off') } else setState(await turnOnPush(user.id, key!))
+    } catch {
+      toast('Notifications could not be turned on. Please try again.', true)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Card><CardTitle title="Notifications" hint="Know when it is your turn, even with Attendaly closed." /><div className="p-5">
+      {state === 'unsupported' ? <p className="text-sm text-zinc-500 dark:text-zinc-400">On an iPhone, first add Attendaly to your Home Screen and open it from there.</p>
+        : state === 'blocked' ? <p className="text-sm text-zinc-500 dark:text-zinc-400">They are blocked for this site. Allow them in your browser&apos;s settings, then come back.</p>
+        : <Button look={state === 'on' ? 'outline' : 'primary'} busy={busy} onClick={() => void change()}>{state === 'on' ? 'Turn off on this device' : 'Turn on for this device'}</Button>}
+    </div></Card>
+  )
+}
+
 export function SettingsPage() {
   const { user, leave } = useSession()
   const { organization, isManager } = useOrganization()
@@ -120,6 +150,7 @@ export function SettingsPage() {
       <PageTitle title="Settings" hint={`${user.email}, since ${date(user.createdAt)}.`}><ThemeButton /><Button look="outline" onClick={() => void leave()}>Sign out</Button></PageTitle>
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <Card><CardTitle title="Your picture" hint="People in your organizations see it." /><MyPicture /></Card>
+        <DeviceNotifications />
         <Card><CardTitle title="Your name" /><form className="space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); void send('PUT', '/users/me', fields(e.currentTarget)) }}>
           <Input label="First name" name="firstName" required maxLength={100} defaultValue={user.firstName} autoComplete="given-name" /><Input label="Last name" name="lastName" required maxLength={100} defaultValue={user.lastName} autoComplete="family-name" /><Button type="submit" busy={busy}>Save name</Button>
         </form></Card>
