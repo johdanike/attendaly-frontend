@@ -8,7 +8,7 @@ import type { Page } from '@/lib/api'
 import { date, fullName, words } from '@/lib/format'
 import type { Membership, Role, SentInvitation, WithUser } from '@/lib/types'
 
-const ROLES: [Role, string][] = [['MEMBER', 'Checks in, joins queues and events'], ['USHER', 'A member who also shows codes, adds visitors and hands over children'], ['ADMIN', 'Runs everything, except owners'], ['OWNER', 'Runs everything']]
+const ROLES: [Role, string][] = [['MEMBER', 'Checks in, joins queues and events'], ['USHER', 'Helps at the door: codes, visitors, child pickup'], ['ADMIN', 'Manages everything except owners'], ['OWNER', 'Manages everything']]
 
 function RolePicker({ value }: { value?: Role }) {
   const { role } = useOrganization()
@@ -28,7 +28,7 @@ export function People() {
   const { send, busy } = useSend()
   return (
     <>
-      <PageTitle title="People" hint="Everyone who belongs here, and what each of them may do.">
+      <PageTitle title="People" hint="Who belongs here, and what they can do.">
         <Button look="outline" onClick={() => setCode(true)}><KeyRound className="size-4" />Join code</Button><Button onClick={() => setInviting(true)}><UserPlus className="size-4" />Invite</Button>
       </PageTitle>
       <Card>
@@ -46,7 +46,7 @@ export function People() {
       </Card>
       <Invitations base={base} />
 
-      {inviting && <Dialog title="Invite someone" hint="They get an email and join only if they accept." onClose={() => setInviting(false)}>
+      {inviting && <Dialog title="Invite someone" hint="They join once they accept the email." onClose={() => setInviting(false)}>
         <form className="space-y-4" onSubmit={async (e) => { e.preventDefault(); if ((await send('POST', `${base}/invitations`, fields(e.currentTarget))).ok) setInviting(false) }}>
           <Input label="Email" name="email" type="email" required maxLength={254} autoComplete="off" autoFocus /><RolePicker />
           <DialogActions onClose={() => setInviting(false)} busy={busy}>Send invitation</DialogActions>
@@ -73,7 +73,7 @@ function Invitations({ base }: { base: string }) {
           <Mail className="size-4 text-zinc-400" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{i.email}</p><p className="text-[13px] text-zinc-500">{words(i.role)}, {i.status === 'PENDING' ? `open until ${date(i.expiresAt)}` : `sent ${date(i.createdAt)}`}</p></div>
           <Status value={i.status} />{i.status === 'PENDING' && <Button look="ghost" size="sm" disabled={busy} onClick={() => void send('DELETE', `${base}/invitations/${i.id}`)}>Withdraw</Button>}
         </li>
-      ))}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></div> : <Empty icon={Users} title="No open invitations">Invite people by email, or share a join code.</Empty>}</Loaded>
+      ))}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></div> : <Empty icon={Users} title="No open invitations">Invite by email, or share a join code.</Empty>}</Loaded>
     </Card>
   )
 }
@@ -82,7 +82,7 @@ function JoinCode({ base, onClose }: { base: string; onClose: () => void }) {
   const { send, busy } = useSend()
   const [code, setCode] = useState<string>()
   return (
-    <Dialog title="Join code" hint="Anyone with the code can join as a member. Making a new one stops the old one." onClose={onClose}>
+    <Dialog title="Join code" hint="Anyone with it can join as a member. A new code replaces the old one." onClose={onClose}>
       {code && <div className="mb-5 text-center"><Code large>{code}</Code><p className="mt-3 text-[13px] text-zinc-500">Copy it now. It is not shown again.</p></div>}
       <div className="grid gap-2 sm:grid-cols-2">
         <Button look="outline" disabled={busy} onClick={async () => { if ((await send('DELETE', `${base}/join-code`)).ok) setCode(undefined) }}>Turn off the code</Button>

@@ -20,7 +20,7 @@ export function Weekly() {
   const { send, busy } = useSend()
   return (
     <>
-      <PageTitle title="Weekly sessions" hint="Set these once. Each week's session appears ahead of time, then opens and closes by itself."><Button onClick={() => setEditing('new')}><Plus className="size-4" />New weekly session</Button></PageTitle>
+      <PageTitle title="Weekly sessions" hint="Set it once. It opens and closes by itself every week."><Button onClick={() => setEditing('new')}><Plus className="size-4" />New weekly session</Button></PageTitle>
       <Card>
         <Loaded query={schedules}>{({ items, hasNext }) => items.length || page ? <><Rows>{items.map((w) => (
           <li key={w.id} className="flex items-center gap-4 px-5 py-4">
@@ -29,7 +29,7 @@ export function Weekly() {
             <span className="hidden gap-1.5 sm:flex">{w.guestCheckIn && <Badge>Visitors</Badge>}{w.childPickup && <Badge>Child pickup</Badge>}</span>
             <IconButton label={`Edit ${w.name}`} icon={Pencil} onClick={() => setEditing(w)} /><IconButton label={`Stop ${w.name}`} icon={Square} onClick={() => setStopping(w)} />
           </li>
-        ))}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></> : <Empty icon={CalendarClock} title="Nothing repeats yet" action={<Button onClick={() => setEditing('new')}>Add a weekly session</Button>}>Good for services, classes and regular meetings.</Empty>}</Loaded>
+        ))}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></> : <Empty icon={CalendarClock} title="Nothing repeats yet" action={<Button onClick={() => setEditing('new')}>Add a weekly session</Button>}>Great for services, classes and meetings.</Empty>}</Loaded>
       </Card>
       {editing && <Editor schedule={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
       {stopping && <Confirm title={`Stop ${stopping.name}?`} action="Stop repeating" busy={busy} onClose={() => setStopping(null)} onConfirm={async () => { if ((await send('DELETE', `/attendance/weekly-schedules/${stopping.id}`)).ok) setStopping(null) }}>

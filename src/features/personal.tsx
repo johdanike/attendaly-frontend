@@ -19,7 +19,7 @@ export function MyHistory() {
   const sessions = useAll<AttendanceSession>('/attendance/sessions')
   return (
     <>
-      <PageTitle title="My attendance" hint="Where you have been recorded, and how." />
+      <PageTitle title="My attendance" hint="Every time you were here." />
       <Card><Loaded query={records}>{({ items, hasNext }) => items.length || page ? <><Rows>{items.map((r) => {
         const session = sessions.data?.find((s) => s.id === r.attendanceSessionId)
         return <li key={r.id} className="flex items-center gap-3 px-5 py-4"><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{session?.name ?? 'Session'}</p><p className="text-[13px] text-zinc-500">{dateTime(r.checkedInAt ?? session?.startsAt ?? r.createdAt)}{r.checkedOutAt && `, out at ${time(r.checkedOutAt)}`}</p></div><Status value={r.status} /></li>
@@ -34,14 +34,14 @@ export function Family() {
   const [deleting, setDeleting] = useState<Child | null>(null)
   return (
     <>
-      <PageTitle title="My children" hint="Children you have checked in. You can add them right after you check in yourself." />
+      <PageTitle title="My children" hint="Check in first, then add your children." />
       <Loaded query={children}>{(list) => {
         const code = list.find((c) => c.pickupCode)?.pickupCode
         return <>
           {code && <PickupCode code={code} />}
           <Card>{list.length ? <Rows>{list.map((c) => (
             <li key={c.id} className="flex items-center gap-3 px-5 py-4"><Baby className="size-5 text-brand-600 dark:text-brand-300" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{c.name}</p><p className="text-[13px] text-zinc-500">{c.pickupCode ? 'Waiting to be collected' : c.pickedUpAt ? `Collected ${dateTime(c.pickedUpAt)}` : `Last here ${dateTime(c.lastCheckedInAt)}`}</p></div><IconButton label={`Delete ${c.name}`} icon={Trash2} onClick={() => setDeleting(c)} /></li>
-          ))}</Rows> : <Empty icon={Baby} title="No children yet">After you check in to a session, you can check your children in too.</Empty>}</Card>
+          ))}</Rows> : <Empty icon={Baby} title="No children yet">They appear here after you check them in.</Empty>}</Card>
         </>
       }}</Loaded>
       {deleting && <Confirm title={`Delete ${deleting.name}?`} action="Delete for good" busy={busy} onClose={() => setDeleting(null)} onConfirm={async () => { if ((await send('DELETE', `/attendance/children/${deleting.id}`)).ok) setDeleting(null) }}>This removes your child's details and past visits here for good. It cannot be undone.</Confirm>}
@@ -55,8 +55,8 @@ export function Visitors() {
   const guests = useGet<Page<Guest>>(`/attendance/guests?firstVisitsOnly=${only === 'first'}&size=50&page=${page}`)
   return (
     <>
-      <PageTitle title="Visitors" hint="Visitors and children from every session. Their details are deleted automatically once they are no longer needed."><Tabs value={only} options={[['all', 'Everyone'], ['first', 'First visits']]} onChange={(v) => { setOnly(v); setPage(0) }} /></PageTitle>
-      <Card><Loaded query={guests}>{({ items, hasNext }) => items.length || page ? <><Rows>{items.map((g) => <GuestRow key={g.id} guest={g} canErase when />)}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></> : <Empty icon={UserRound} title="No visitors yet">Turn on visitor check-in when you create a session.</Empty>}</Loaded></Card>
+      <PageTitle title="Visitors" hint="From every session. Their details are deleted automatically when no longer needed."><Tabs value={only} options={[['all', 'Everyone'], ['first', 'First visits']]} onChange={(v) => { setOnly(v); setPage(0) }} /></PageTitle>
+      <Card><Loaded query={guests}>{({ items, hasNext }) => items.length || page ? <><Rows>{items.map((g) => <GuestRow key={g.id} guest={g} canErase when />)}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></> : <Empty icon={UserRound} title="No visitors yet">Turn on visitor check-in for a session to welcome them.</Empty>}</Loaded></Card>
     </>
   )
 }
@@ -68,7 +68,7 @@ export function ActivityLog() {
   const people = useAll<WithUser<Membership>>(`/organizations/${organization.id}/members`)
   return (
     <>
-      <PageTitle title="Activity log" hint="What happened here, and who did it. Nobody can change it." />
+      <PageTitle title="Activity log" hint="Who did what, and when. Nobody can change it." />
       <Card><Loaded query={records}>{({ items, hasNext }) => items.length || page ? <><Rows>{items.map((r) => {
         const who = people.data?.find((p) => p.details.userId === r.actorId)
         return <li key={r.id} className="flex items-center gap-4 px-5 py-3.5"><Activity className="size-4 shrink-0 text-zinc-400" /><div className="min-w-0 flex-1"><p className="text-sm font-medium">{words(r.action)}</p><p className="text-[13px] text-zinc-500">{who ? fullName(who.user) : r.actorId ? 'Someone who has left' : 'Automatic, or a visitor'}</p></div><time dateTime={r.occurredAt} className="text-right text-[13px] text-zinc-500">{dateTime(r.occurredAt)}</time></li>

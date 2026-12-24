@@ -21,7 +21,7 @@ export function Events() {
   const start = new Date(Math.ceil(Date.now() / 3_600_000) * 3_600_000)
   return (
     <>
-      <PageTitle title="Events" hint="One-off occasions with their own check-in.">{isManager && <Button onClick={() => setCreating(true)}><Plus className="size-4" />New event</Button>}</PageTitle>
+      <PageTitle title="Events" hint="One-off occasions people check in to.">{isManager && <Button onClick={() => setCreating(true)}><Plus className="size-4" />New event</Button>}</PageTitle>
       <Card>
         <Loaded query={events}>{({ items, hasNext }) => items.length || page ? <><Rows>{items.map((e) => (
           <li key={e.id}><Link href={`/app/events/${e.id}`} className="flex items-center gap-4 px-5 py-4 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">

@@ -33,7 +33,7 @@ export function Visits() {
             {v.pickupCode && <Code>{v.pickupCode}</Code>}
             <Button look="outline" size="sm" onClick={() => setDeleting(v)}>Delete my details</Button>
           </li>
-        ))}</Rows> : <Empty icon={ShieldCheck} title="No visits on this device">After you check in somewhere, you can delete your details from here.</Empty>}</Card>}
+        ))}</Rows> : <Empty icon={ShieldCheck} title="No visits on this device">After you check in somewhere, you can delete your details here.</Empty>}</Card>}
       </main>
       {deleting && <Confirm title="Delete your details?" action="Delete for good" busy={busy} onClose={() => setDeleting(null)} onConfirm={() => void erase(deleting)}>{deleting.organizationName} will no longer have your name or phone from this visit, or the names of children you brought. This cannot be undone.</Confirm>}
     </div>

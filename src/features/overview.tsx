@@ -22,7 +22,7 @@ export function Overview() {
 
   return (
     <>
-      <PageTitle title={`Hello, ${user.firstName}`} hint={isManager ? `What is happening at ${organization.name}.` : `You are signed in to ${organization.name}.`} />
+      <PageTitle title={`Hello, ${user.firstName}`} hint={isManager ? `Today at ${organization.name}` : organization.name} />
 
       {live && (
         <section className="relative animate-rise overflow-hidden rounded-3xl bg-brand-800 p-6 text-white sm:p-8">
@@ -47,7 +47,7 @@ export function Overview() {
         <Card>
           <CardTitle title="Coming up"><ButtonLink look="ghost" size="sm" href="/app/sessions">All sessions</ButtonLink></CardTitle>
           <Loaded query={sessions}>{() => [...open.slice(1), ...next].length ? <Rows>{[...open.slice(1), ...next].slice(0, 5).map((s) => <SessionRow key={s.id} session={s} />)}</Rows>
-            : <Empty icon={ClipboardCheck} title="Nothing planned">{isManager ? 'Create a session, or a weekly one that repeats by itself.' : 'New sessions will show up here.'}</Empty>}</Loaded>
+            : <Empty icon={ClipboardCheck} title="Nothing planned">{isManager ? 'Create a session, once or every week.' : 'New sessions will show up here.'}</Empty>}</Loaded>
         </Card>
         <Card className="p-5">
           <h2 className="text-[15px] font-semibold">Quick actions</h2>
@@ -108,8 +108,8 @@ function GettingStarted({ hasSessions, loaded }: { hasSessions: boolean; loaded:
   const rules = useAll<Policy>('/presence/policies')
   if (!loaded || !places.data || !rules.data || (rules.data.length > 0 && hasSessions)) return null
   const steps: [string, string, string, boolean][] = [
-    ['Add your place', 'Only needed if people must be nearby to check in.', '/app/places', places.data.length > 0],
-    ['Choose how people check in', 'By scanning a code, typing one, being there, or a mix.', '/app/rules', rules.data.length > 0],
+    ['Add your place', 'Only if people must be nearby to check in.', '/app/places', places.data.length > 0],
+    ['Choose how people check in', 'Scan a code, type one, be nearby, or a mix.', '/app/rules', rules.data.length > 0],
     ['Create your first session', 'Once, or every week by itself.', '/app/sessions', hasSessions],
   ]
   return (

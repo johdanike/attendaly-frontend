@@ -32,12 +32,12 @@ export function Sessions() {
   const sessions = useGet<Page<AttendanceSession>>(`/attendance/sessions?size=20&page=${page}`)
   return (
     <>
-      <PageTitle title="Attendance" hint="Every service, class or meeting that people check in to.">
+      <PageTitle title="Attendance" hint="Services, classes and meetings people check in to.">
         {isManager && <><ButtonLink look="outline" href="/app/weekly"><CalendarClock className="size-4" />Weekly sessions</ButtonLink><Button onClick={() => setCreating(true)}><Plus className="size-4" />New session</Button></>}
       </PageTitle>
       <Card>
         <Loaded query={sessions}>{({ items, hasNext }) => items.length || page ? <><Rows>{items.map((s) => <SessionRow key={s.id} session={s} />)}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></>
-          : <Empty icon={ClipboardCheck} title="No sessions yet" action={isManager && <Button onClick={() => setCreating(true)}>Create the first one</Button>}>{isManager ? 'A session is one occasion that people check in to.' : 'Sessions will show up here once someone creates them.'}</Empty>}</Loaded>
+          : <Empty icon={ClipboardCheck} title="No sessions yet" action={isManager && <Button onClick={() => setCreating(true)}>Create the first one</Button>}>{isManager ? 'A session is one service, class or meeting.' : 'New sessions show up here.'}</Empty>}</Loaded>
       </Card>
       {creating && <NewSession onClose={() => setCreating(false)} />}
     </>
@@ -177,7 +177,7 @@ function Mark({ session, userId, status, onClose }: { session: AttendanceSession
   const people = useAll<WithUser<Membership>>(`/organizations/${organization.id}/members`)
   const { send, busy } = useSend()
   return (
-    <Dialog title="Record attendance" hint="For someone who could not check in. The activity log shows that you did it." onClose={onClose}>
+    <Dialog title="Record attendance" hint="For someone who could not check in. The activity log will show it was you." onClose={onClose}>
       <form className="space-y-4" onSubmit={async (e) => { e.preventDefault(); const f = fields(e.currentTarget); if ((await send('PUT', `/attendance/sessions/${session.id}/records/${userId ?? f.person}`, { status: f.status })).ok) onClose() }}>
         <Loaded query={people}>{(list) => <Select label="Person" name="person" required defaultValue={userId ?? ''} disabled={!!userId}><option value="" disabled>Choose someone</option>{list.map(({ user, details }) => <option key={details.id} value={details.userId}>{fullName(user)}</option>)}</Select>}</Loaded>
         <Select label="Attendance" name="status" defaultValue={status ?? 'PRESENT'}>{['PRESENT', 'LATE', 'EXCUSED', 'ABSENT'].map((v) => <option key={v} value={v}>{words(v)}</option>)}</Select>

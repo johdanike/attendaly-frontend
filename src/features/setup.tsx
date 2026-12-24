@@ -19,7 +19,7 @@ export function Places() {
   const { send, busy } = useSend()
   return (
     <>
-      <PageTitle title="Places" hint="Where people must be when a check-in rule asks for their location."><Button onClick={() => setEditing('new')}><Plus className="size-4" />New place</Button></PageTitle>
+      <PageTitle title="Places" hint="Where people must be to check in, if a rule asks for location."><Button onClick={() => setEditing('new')}><Plus className="size-4" />New place</Button></PageTitle>
       <Card>
         <Loaded query={places}>{({ items, hasNext }) => items.length || page ? <><Rows>{items.map((p) => (
           <li key={p.id} className="flex items-center gap-3 px-5 py-4">
@@ -27,7 +27,7 @@ export function Places() {
             <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{p.name}</p><p className="text-[13px] text-zinc-500">Within {p.radiusMeters.toLocaleString()} m of <a className="hover:underline" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${p.latitude}&mlon=${p.longitude}#map=17/${p.latitude}/${p.longitude}`}>{p.latitude.toFixed(5)}, {p.longitude.toFixed(5)}</a></p></div>
             {p.status === 'ARCHIVED' ? <Badge>Archived</Badge> : <><IconButton label={`Edit ${p.name}`} icon={Pencil} onClick={() => setEditing(p)} /><IconButton label={`Archive ${p.name}`} icon={Archive} onClick={() => setArchiving(p)} /></>}
           </li>
-        ))}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></> : <Empty icon={MapPin} title="No places yet" action={<Button onClick={() => setEditing('new')}>Add a place</Button>}>You need one only if people must be nearby to check in.</Empty>}</Loaded>
+        ))}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></> : <Empty icon={MapPin} title="No places yet" action={<Button onClick={() => setEditing('new')}>Add a place</Button>}>Only needed if people must be nearby to check in.</Empty>}</Loaded>
       </Card>
       {editing && <PlaceEditor place={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
       {archiving && <Confirm title={`Archive ${archiving.name}?`} action="Archive" busy={busy} onClose={() => setArchiving(null)} onConfirm={async () => { if ((await send('DELETE', `/locations/${archiving.id}`)).ok) setArchiving(null) }}>It can no longer be chosen for anything new.</Confirm>}
@@ -58,7 +58,7 @@ function PlaceEditor({ place, onClose }: { place?: Location; onClose: () => void
           <Input label="Latitude" type="number" step="any" min={-90} max={90} required value={at.latitude} onChange={(e) => setAt({ ...at, latitude: e.target.value })} />
           <Input label="Longitude" type="number" step="any" min={-180} max={180} required value={at.longitude} onChange={(e) => setAt({ ...at, longitude: e.target.value })} />
         </div>
-        <Input label="How close people must be (metres)" name="radiusMeters" type="number" min={5} max={50000} required defaultValue={place?.radiusMeters ?? 150} hint="Devices are often off by 20 to 50 metres indoors, so leave some room." />
+        <Input label="How close people must be (metres)" name="radiusMeters" type="number" min={5} max={50000} required defaultValue={place?.radiusMeters ?? 150} hint="Indoors, location can be off by 20 to 50 metres. Leave some room." />
         <DialogActions onClose={onClose} busy={busy}>Save</DialogActions>
       </form>
     </Dialog>
@@ -72,14 +72,14 @@ export function Rules() {
   const [creating, setCreating] = useState(false)
   return (
     <>
-      <PageTitle title="Check-in rules" hint="How people prove they are there. Use one rule for as many sessions, queues and events as you like."><Button onClick={() => setCreating(true)}><Plus className="size-4" />New rule</Button></PageTitle>
+      <PageTitle title="Check-in rules" hint="How people prove they are there. Reuse a rule anywhere."><Button onClick={() => setCreating(true)}><Plus className="size-4" />New rule</Button></PageTitle>
       <Card>
         <Loaded query={rules}>{({ items, hasNext }) => items.length || page ? <><Rows>{items.map((r) => (
           <li key={r.id} className="flex items-center gap-3 px-5 py-4">
             <ShieldCheck className="size-5 shrink-0 text-brand-600 dark:text-brand-300" />
             <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{r.name}</p><p className="text-[13px] text-zinc-500 dark:text-zinc-400">{describe(methodsOf(r))}{r.requireGeofence && ` (${places.data?.find((p) => p.id === r.locationId)?.name ?? 'your place'})`}. Codes change every {r.challengeExpirationSeconds} seconds.</p></div>
           </li>
-        ))}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></> : <Empty icon={ShieldCheck} title="No rules yet" action={<Button onClick={() => setCreating(true)}>Add a rule</Button>}>Letting people scan or type a code suits most places.</Empty>}</Loaded>
+        ))}</Rows><Pager page={page} hasNext={hasNext} onPage={setPage} /></> : <Empty icon={ShieldCheck} title="No rules yet" action={<Button onClick={() => setCreating(true)}>Add a rule</Button>}>Not sure? Scan or type suits most places.</Empty>}</Loaded>
       </Card>
       {creating && <NewRule onClose={() => setCreating(false)} />}
     </>
@@ -104,9 +104,9 @@ function NewRule({ onClose }: { onClose: () => void }) {
         <Select label="Code on the screen" name="code" defaultValue="either">
           <option value="either">Scan or type it, whichever suits them</option><option value="scan">Scan it</option><option value="type">Type it</option><option value="both">Scan one and type another</option>{near && <option value="none">No code</option>}
         </Select>
-        <Check checked={near} onChange={(e) => setNear(e.target.checked)} label="They must also be nearby" hint="Their device shares its location at check-in. It is checked and not kept." />
+        <Check checked={near} onChange={(e) => setNear(e.target.checked)} label="They must also be nearby" hint="Their location is checked once and not kept." />
         {near && <div className="grid gap-4 sm:grid-cols-2"><PlacePicker required /><Input label="Within (metres)" name="radius" type="number" min={5} max={50000} hint="Empty: use the place's own distance." /></div>}
-        <Select label="A new code appears every" name="seconds" defaultValue="60" hint="Shorter makes it harder to pass a code on to someone who is not there.">
+        <Select label="A new code appears every" name="seconds" defaultValue="60" hint="Shorter makes sharing a code harder.">
           <option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="900">15 minutes</option>
         </Select>
         <DialogActions onClose={onClose} busy={busy}>Create rule</DialogActions>

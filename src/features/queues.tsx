@@ -21,7 +21,7 @@ export function Queues() {
   const { send, busy } = useSend()
   return (
     <>
-      <PageTitle title="Queues" hint="Take a number and wait anywhere. No standing in line.">{isManager && <Button onClick={() => setCreating(true)}><Plus className="size-4" />New queue</Button>}</PageTitle>
+      <PageTitle title="Queues" hint="Take a number and wait anywhere.">{isManager && <Button onClick={() => setCreating(true)}><Plus className="size-4" />New queue</Button>}</PageTitle>
       <Card>
         <Loaded query={queues}>{({ items, hasNext }) => items.length || page ? <><Rows>{items.map((q) => (
           <li key={q.id}><Link href={`/app/queues/${q.id}`} className="flex items-center gap-4 px-5 py-4 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
@@ -64,7 +64,7 @@ export function QueueDetail() {
               {s.mine.status !== 'SERVING' && <Button look="glass" onClick={() => setLeaving(true)}>Leave the queue</Button>}
             </div>
           </section>
-        ) : <Card className="flex flex-wrap items-center justify-between gap-4 p-5"><p className="text-sm">{s.status === 'OPEN' ? 'You are not in this queue.' : 'This queue is not taking new people right now.'}</p>{s.status === 'OPEN' && <ButtonLink href={checkInPath('queue', id, organization.id)}>Join the queue</ButtonLink>}</Card>)}
+        ) : <Card className="flex flex-wrap items-center justify-between gap-4 p-5"><p className="text-sm">{s.status === 'OPEN' ? 'You are not in this queue.' : 'This queue is closed for now.'}</p>{s.status === 'OPEN' && <ButtonLink href={checkInPath('queue', id, organization.id)}>Join the queue</ButtonLink>}</Card>)}
         {isManager && <Entries id={id} />}
         {leaving && <Confirm title="Leave the queue?" action="Leave" busy={busy} onClose={() => setLeaving(false)} onConfirm={async () => { if ((await send('DELETE', `/queues/${id}/leave`)).ok) setLeaving(false) }}>You lose your place. Joining again puts you at the end.</Confirm>}
       </>
