@@ -4,6 +4,7 @@ import { Activity, Baby, History, Trash2, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { PickupCode } from './door'
 import { GuestRow } from './sessions'
+import { useToast } from '@/components/providers'
 import { useAll, useGet, useSend, useSession, useOrganization } from '@/components/session'
 import { ThemeButton } from '@/components/shell'
 import { Button, Card, CardTitle, Confirm, Empty, fields, IconButton, Input, Loaded, PageTitle, Pager, Rows, Select, Status, Tabs } from '@/components/ui'
@@ -80,6 +81,7 @@ export function SettingsPage() {
   const { user, leave } = useSession()
   const { organization, isManager } = useOrganization()
   const { send, busy } = useSend()
+  const toast = useToast()
   const [asking, setAsking] = useState<'leave' | 'close' | null>(null)
   return (
     <>
@@ -98,7 +100,7 @@ export function SettingsPage() {
         </form></Card>}
         <Card><CardTitle title="Leaving" /><div className="space-y-3 p-5"><Button look="outline" className="w-full" onClick={() => setAsking('leave')}>Leave {organization.name}</Button><Button look="danger" className="w-full" onClick={() => setAsking('close')}>Close my account</Button></div></Card>
       </div>
-      {asking === 'leave' && <Confirm title={`Leave ${organization.name}?`} action="Leave" busy={busy} onClose={() => setAsking(null)} onConfirm={async () => { if ((await send('DELETE', `/organizations/${organization.id}/members/${user.id}`)).ok) setAsking(null) }}>You need a new invitation or code to come back.</Confirm>}
+      {asking === 'leave' && <Confirm title={`Leave ${organization.name}?`} action="Leave" busy={busy} onClose={() => setAsking(null)} onConfirm={async () => { if ((await send('DELETE', `/organizations/${organization.id}/members/${user.id}`, undefined, { quiet: true })).ok) { setAsking(null); toast(`You have left ${organization.name}.`) } }}>You need a new invitation or code to come back.</Confirm>}
       {asking === 'close' && <Confirm title="Close your account?" action="Close my account" busy={busy} onClose={() => setAsking(null)} onConfirm={async () => { if ((await send('DELETE', '/users/me')).ok) void leave() }}>You leave every organization and cannot sign in again. Your children's details are deleted. This cannot be undone.</Confirm>}
     </>
   )
