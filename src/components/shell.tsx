@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  Activity, Baby, Bell, CalendarClock, CalendarDays, ChevronsUpDown, ClipboardCheck, History, House, LogOut, MapPin, Menu, Moon, Plus, ScanLine,
+  Activity, Baby, Bell, Building2, CalendarClock, CalendarDays, ChevronsUpDown, ClipboardCheck, History, House, LogOut, MapPin, Menu, Moon, Plus, ScanLine,
   Settings, ShieldCheck, Sun, Ticket, UserRound, Users, X, type LucideIcon,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -15,7 +15,7 @@ import { useGet, useOrganization, useSend, useSession } from './session'
 import { cn } from '@/lib/cn'
 import { Avatar, Button, Dialog, Empty, IconButton, Loaded, Rows } from './ui'
 
-interface Item { href: string; label: string; icon: LucideIcon; for?: 'manager' | 'participant' }
+interface Item { href: string; label: string; icon: LucideIcon; for?: 'manager' | 'participant' | 'operator' }
 const GROUPS: [string, Item[]][] = [
   ['Workspace', [
     { href: '/app', label: 'Overview', icon: House },
@@ -34,7 +34,10 @@ const GROUPS: [string, Item[]][] = [
     { href: '/app/rules', label: 'Check-in rules', icon: ShieldCheck, for: 'manager' },
     { href: '/app/activity', label: 'Activity log', icon: Activity, for: 'manager' },
   ]],
-  ['Account', [{ href: '/app/settings', label: 'Settings', icon: Settings }]],
+  ['Account', [
+    { href: '/app/settings', label: 'Settings', icon: Settings },
+    { href: '/platform', label: 'Run Attendaly', icon: Building2, for: 'operator' },
+  ]],
 ]
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -64,25 +67,34 @@ export function Shell({ children }: { children: ReactNode }) {
       )}
       <div className="lg:pl-68">
         <TopBar />
-        <main id="main" className="mx-auto w-full max-w-6xl space-y-6 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pb-16">{children}</main>
+        <main id="main" className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pb-16">{children}</main>
       </div>
-      <nav aria-label="Quick access" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-zinc-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden dark:border-zinc-800 dark:bg-zinc-950/95">
-        {tabs.map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} aria-current={isHere(href) ? 'page' : undefined}
-            className="flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium text-zinc-500 aria-[current=page]:text-brand-700 dark:aria-[current=page]:text-brand-300">
-            <Icon className="size-5" />{label}
-          </Link>
-        ))}
+      <BottomTabs items={tabs} isHere={isHere}>
         <button type="button" onClick={() => setOpen(true)} className="flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium text-zinc-500"><Menu className="size-5" />More</button>
-      </nav>
+      </BottomTabs>
     </div>
+  )
+}
+
+/** The main pages, within reach of a thumb. */
+export function BottomTabs({ items, isHere, children }: { items: Pick<Item, 'href' | 'label' | 'icon'>[]; isHere: (href: string) => boolean; children?: ReactNode }) {
+  return (
+    <nav aria-label="Quick access" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-zinc-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden dark:border-zinc-800 dark:bg-zinc-950/95">
+      {items.map(({ href, label, icon: Icon }) => (
+        <Link key={href} href={href} aria-current={isHere(href) ? 'page' : undefined}
+          className="flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium text-zinc-500 transition-colors aria-[current=page]:text-brand-700 dark:aria-[current=page]:text-brand-300">
+          <Icon className="size-5" />{label}
+        </Link>
+      ))}
+      {children}
+    </nav>
   )
 }
 
 function Navigation({ isHere }: { isHere: (href: string) => boolean }) {
   const { user, leave } = useSession()
   const { role, isManager, isParticipant } = useOrganization()
-  const allowed = (item: Item) => !item.for || (item.for === 'manager' ? isManager : isParticipant)
+  const allowed = (item: Item) => !item.for || { manager: isManager, participant: isParticipant, operator: user.platformOperator }[item.for]
   return (
     <div className="flex h-full flex-col gap-6 px-4 py-5">
       <Link href="/app" className="px-2"><Logo light /></Link>
@@ -189,7 +201,7 @@ function NotificationList({ onClose, some }: { onClose: () => void; some: boolea
   const { send, busy } = useSend()
   return (
     <Dialog title="Notifications" onClose={onClose}>
-      <Loaded query={list}>{({ items }) => items.length === 0 ? <Empty icon={Bell} title="Nothing yet">You will hear here when something concerns you.</Empty> : (
+      <Loaded query={list}>{({ items }) => items.length === 0 ? <Empty icon={Bell} title="Nothing yet">News that concerns you shows up here.</Empty> : (
         <>
           {some && <Button look="outline" size="sm" busy={busy} onClick={() => void send('PATCH', '/notifications/read-all', undefined, { quiet: true })}>Mark all as read</Button>}
           <Rows>{items.map((n) => (

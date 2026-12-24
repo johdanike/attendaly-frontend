@@ -12,13 +12,14 @@ const LOOKS = {
   outline: 'border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800',
   ghost: 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white',
   danger: 'bg-rose-600 text-white hover:bg-rose-700',
+  honey: 'bg-honey-400 text-brand-950 hover:bg-honey-200',
   light: 'bg-white text-brand-800 hover:bg-brand-50',
   glass: 'border border-white/25 bg-white/10 text-white hover:bg-white/20',
 }
 const SIZES = { sm: 'h-9 px-3 text-[13px]', md: 'h-11 px-4 text-sm', lg: 'h-12 px-5 text-[15px]' }
 type Look = { look?: keyof typeof LOOKS; size?: keyof typeof SIZES }
 const buttonClass = ({ look = 'primary', size = 'md' }: Look, className?: string) =>
-  cn('inline-flex shrink-0 select-none items-center justify-center gap-2 rounded-xl font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55',
+  cn('inline-flex shrink-0 select-none items-center justify-center gap-2 rounded-xl font-medium transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55',
     LOOKS[look], SIZES[size], className)
 
 export function Button({ look, size, busy, className, children, disabled, type = 'button', ...props }: ComponentProps<'button'> & Look & { busy?: boolean }) {
@@ -79,7 +80,7 @@ const TONES = {
 export type Tone = keyof typeof TONES
 const STATUS: Record<string, Tone> = {
   OPEN: 'good', PRESENT: 'good', SERVED: 'good', ACCEPTED: 'good', SCHEDULED: 'brand', PUBLISHED: 'brand', SERVING: 'brand', CALLED: 'warm',
-  PENDING: 'warm', LATE: 'warm', EXCUSED: 'brand', ABSENT: 'bad', CANCELLED: 'bad', SKIPPED: 'bad', REVOKED: 'bad', DECLINED: 'bad',
+  PENDING: 'warm', LATE: 'warm', EXCUSED: 'brand', ABSENT: 'bad', CANCELLED: 'bad', SKIPPED: 'bad', REVOKED: 'bad', DECLINED: 'bad', SUSPENDED: 'bad',
 }
 export function Badge({ tone = 'plain', children }: { tone?: Tone; children: ReactNode }) {
   return <span className={cn('inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-semibold', TONES[tone])}>{children}</span>

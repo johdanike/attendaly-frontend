@@ -1,6 +1,6 @@
 'use client'
 
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ApiError, request, SIGNED_OUT, signOut, type Page } from '@/lib/api'
@@ -78,11 +78,14 @@ export function SessionProvider({ children, organizationId }: { children: ReactN
   return <div className="grid min-h-dvh place-items-center"><Loading /></div>
 }
 
-/** Reads from the backend. Answers are kept per organization, so switching never shows another one's data. */
-export function useGet<T>(path: string | null, options: { every?: number } = {}) {
+/**
+ * Reads from the backend. Answers are kept per organization, so switching never shows another one's data.
+ * With `keep` the last answer stays up while a filter changes; only for pages outside any organization.
+ */
+export function useGet<T>(path: string | null, options: { every?: number; keep?: boolean } = {}) {
   const organizationId = useContext(SessionContext)?.organization?.id ?? null
   return useQuery({
-    queryKey: [organizationId, path], enabled: path !== null, refetchInterval: options.every,
+    queryKey: [organizationId, path], enabled: path !== null, refetchInterval: options.every, placeholderData: options.keep ? keepPreviousData : undefined,
     queryFn: async () => (await request<T>('GET', path!, undefined, organizationId)).data,
   })
 }

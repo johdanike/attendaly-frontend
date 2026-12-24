@@ -35,6 +35,7 @@ Open http://localhost:5173. That is also the backend's default `FRONTEND_URL`, w
 | Folder | What is in it |
 | --- | --- |
 | `src/app` | The pages. Each only picks a feature and its title. `src/app/api` is the server side |
+| `src/app/platform` | For the people who run Attendaly: totals, organizations, accounts and failed deliveries |
 | `src/features` | One file per area: sessions, door, queues, events, people, check-in and so on |
 | `src/components` | Building blocks shared by the features |
 | `src/lib` | API client, types, roles, check-in links, formatting |

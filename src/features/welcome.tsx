@@ -24,15 +24,15 @@ export function Welcome() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-5xl px-4 py-6 sm:px-6">
-      <header className="flex items-center justify-between"><Logo /><Button look="ghost" size="sm" onClick={() => void leave()}>Sign out</Button></header>
+      <header className="flex items-center justify-between"><Logo /><div className="flex gap-2">{user.platformOperator && <ButtonLink look="outline" size="sm" href="/platform">Run Attendaly</ButtonLink>}<Button look="ghost" size="sm" onClick={() => void leave()}>Sign out</Button></div></header>
       <main className="mt-10 animate-rise sm:mt-16">
         <h1 className="text-3xl font-semibold tracking-tight">Hello, {user.firstName}</h1>
-        <p className="mt-2 text-zinc-500 dark:text-zinc-400">{organizations.length ? 'Join another organization, or start one.' : 'Join your organization to begin, or start your own.'}</p>
+        <p className="mt-2 text-zinc-500 dark:text-zinc-400">{organizations.length ? 'Join another organization, or start one.' : 'Join your organization, or start one.'}</p>
         {organizations.length > 0 && <ButtonLink href="/app" look="outline" className="mt-5">Go to {organizations[0]!.name}</ButtonLink>}
 
         <Loaded query={invitations}>{(list) => list.length > 0 && (
           <Card className="mt-8">
-            <CardTitle title="You are invited" hint="An organization sees your name only after you accept." />
+            <CardTitle title="You are invited" hint="They see your name only if you accept." />
             <ul className="divide-y divide-zinc-100 p-5 pt-2 dark:divide-zinc-800">
               {list.map((i) => (
                 <li key={i.id} className="flex flex-wrap items-center gap-3 py-3.5">
@@ -49,7 +49,7 @@ export function Welcome() {
         <div className="mt-6 grid items-start gap-6 md:grid-cols-2">
           <Card className="p-5 sm:p-6">
             <KeyRound className="size-6 text-brand-600" /><h2 className="mt-4 text-lg font-semibold">Join with a code</h2>
-            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Ask whoever runs your organization for its join code.</p>
+            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Ask your organization for it.</p>
             <form className="mt-5 space-y-4" onSubmit={async (e) => { e.preventDefault(); const r = await send<Organization>('POST', '/organizations/join', fields(e.currentTarget)); if (r.ok) enter(r.data.id) }}>
               <Input label="Join code" name="joinCode" required maxLength={20} autoComplete="off" autoCapitalize="characters" />
               <Button type="submit" busy={busy} className="w-full">Join</Button>
@@ -57,14 +57,14 @@ export function Welcome() {
           </Card>
           <Card className="p-5 sm:p-6">
             <Building2 className="size-6 text-brand-600" /><h2 className="mt-4 text-lg font-semibold">Start an organization</h2>
-            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">You will be its owner and can invite others.</p>
+            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">You run it and invite others.</p>
             <form className="mt-5 space-y-4" onSubmit={async (e) => {
               e.preventDefault()
               const r = await send<Organization>('POST', '/organizations', { ...fields(e.currentTarget), name: name.trim(), slug: slug ?? slugOf(name) })
               if (r.ok) enter(r.data.id)
             }}>
               <Input label="Name" required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />
-              <Input label="Short name" required minLength={3} maxLength={60} pattern="[a-z0-9]+(-[a-z0-9]+)*" value={slug ?? slugOf(name)} onChange={(e) => setSlug(e.target.value)} hint="Small letters, digits and hyphens. No two organizations share one." />
+              <Input label="Short name" required minLength={3} maxLength={60} pattern="[a-z0-9]+(-[a-z0-9]+)*" value={slug ?? slugOf(name)} onChange={(e) => setSlug(e.target.value)} hint="Must be unique. Small letters, digits and hyphens." />
               <Select label="Type" name="type" defaultValue="CHURCH">{ORGANIZATION_TYPES.map((t) => <option key={t} value={t}>{words(t)}</option>)}</Select>
               <Button type="submit" busy={busy} className="w-full">Create organization</Button>
             </form>

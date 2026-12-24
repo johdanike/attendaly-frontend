@@ -7,7 +7,7 @@ export type AttendanceStatus = 'PRESENT' | 'LATE' | 'EXCUSED' | 'ABSENT'
 export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'
 export type Factor = 'QR' | 'PIN' | 'GPS' | 'NETWORK' | 'DEVICE' | 'NFC' | 'BLE'
 
-export interface User { id: string; email: string; firstName: string; lastName: string; emailVerified: boolean; createdAt: string }
+export interface User { id: string; email: string; firstName: string; lastName: string; emailVerified: boolean; platformOperator: boolean; createdAt: string }
 export interface Organization { id: string; name: string; slug: string; type: OrganizationType; createdAt: string; role: Role }
 export interface Invitation { id: string; organizationId: string; organizationName: string; role: Role; expiresAt: string }
 export interface SentInvitation { id: string; email: string; role: Role; status: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'REVOKED'; createdAt: string; expiresAt: string }
@@ -64,3 +64,13 @@ export interface Analytics {
   queueJoins: number; queueServed: number; queueAbandonmentRate?: number; averageWaitSeconds?: number; averageServiceSeconds?: number
   eventCheckIns: number; guestCheckIns: number; guestFirstVisits: number
 }
+
+/** For the people who run Attendaly: names and totals, never what happens inside an organization. */
+export interface PlatformUser extends Person { status: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'; emailVerified: boolean; platformOperator: boolean; createdAt: string }
+export interface UserStatistics { active: number; suspended: number; closed: number; unverified: number; joinedRecently: number }
+export interface PlatformOrganization { id: string; name: string; slug: string; type: OrganizationType; status: 'ACTIVE' | 'SUSPENDED'; createdAt: string; members: number }
+export interface PlatformOrganizationDetails { organization: PlatformOrganization; owners: Person[] }
+export interface OrganizationStatistics { active: number; suspended: number; createdRecently: number }
+export interface PlatformAnalytics { summary: Analytics; activeOrganizations: number; days: { day: string; checkIns: number }[] }
+export interface EventBacklog { waiting: number; failed: number }
+export interface FailedEvent { id: string; eventType: string; module: string; organizationId?: string; occurredAt: string; retryCount: number; lastError?: string }
