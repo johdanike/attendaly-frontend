@@ -6,12 +6,12 @@ import { useParams } from 'next/navigation'
 import { useState } from 'react'
 import { Rings } from '@/components/brand'
 import { PlacePicker, RulePicker } from '@/components/pickers'
-import { useGet, useOrganization, useSend } from '@/components/session'
+import { useAll, useGet, useOrganization, useSend } from '@/components/session'
 import { Avatar, Button, ButtonLink, Card, CardTitle, Confirm, Dialog, DialogActions, Empty, fields, Input, Loaded, PageTitle, Pager, Rows, Status } from '@/components/ui'
 import type { Page } from '@/lib/api'
 import { checkInPath } from '@/lib/check-in'
 import { fullName, minutes, time } from '@/lib/format'
-import type { Queue, QueueEntry, QueueStatus, WithUser } from '@/lib/types'
+import type { Location, Queue, QueueEntry, QueueStatus, WithUser } from '@/lib/types'
 
 export function Queues() {
   const { can } = useOrganization()
@@ -39,18 +39,21 @@ export function Queues() {
   )
 }
 
+const atPlace = (name?: string) => (name ? `At ${name}. ` : '')
+
 export function QueueDetail() {
   const { id } = useParams<{ id: string }>()
   const { organization, showsCodes, takesPart, can } = useOrganization()
   const manages = can('QUEUE_MANAGE')
   const queue = useGet<Queue>(`/queues/${id}`)
+  const places = useAll<Location>('/locations')
   const status = useGet<QueueStatus>(`/queues/${id}/status`, { every: 4_000 })
   const { send, busy } = useSend()
   const [leaving, setLeaving] = useState(false)
   return (
     <Loaded query={queue}>{(q) => <Loaded query={status}>{(s) => (
       <>
-        <PageTitle back={{ href: '/app/queues', label: 'Queues' }} title={q.name} hint={`${s.waiting} waiting. ${s.nowServing.length ? `Now serving ${s.nowServing.map((n) => `#${n}`).join(', ')}.` : 'Nobody is being served.'}`}><Status value={s.status} /></PageTitle>
+        <PageTitle back={{ href: '/app/queues', label: 'Queues' }} title={q.name} hint={`${atPlace(places.data?.find((p) => p.id === q.locationId)?.name)}${s.waiting} waiting. ${s.nowServing.length ? `Now serving ${s.nowServing.map((n) => `#${n}`).join(', ')}.` : 'Nobody is being served.'}`}><Status value={s.status} /></PageTitle>
         <div className="flex flex-wrap gap-2">
           {manages && <Button disabled={busy || s.waiting === 0} onClick={() => void send('POST', `/queues/${id}/call-next`)}>Call the next person</Button>}
           {showsCodes && s.status === 'OPEN' && q.presencePolicyId && <ButtonLink look="outline" href={`/display/queue/${id}`}><MonitorUp className="size-4" />Show the code</ButtonLink>}

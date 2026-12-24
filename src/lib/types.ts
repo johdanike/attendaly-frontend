@@ -42,7 +42,8 @@ export interface GuestSession { sessionId: string; organizationName: string; ses
 export interface GuestReceipt { erasureToken: string; pickupCode?: string }
 export interface AddedGuests { guestIds: string[]; pickupCode?: string }
 
-export interface Location { id: string; name: string; latitude: number; longitude: number; radiusMeters: number; status: 'ACTIVE' | 'ARCHIVED' }
+/** The point on the map is only there once someone gave it; the three go together. */
+export interface Location { id: string; name: string; latitude?: number; longitude?: number; radiusMeters?: number; status: 'ACTIVE' | 'ARCHIVED' }
 export interface Policy {
   id: string; name: string; locationId?: string; requireQr: boolean; requirePin: boolean; requireGeofence: boolean; scanOrType: boolean
   geofenceRadiusMeters?: number; challengeExpirationSeconds: number
@@ -91,3 +92,6 @@ export interface OrganizationStatistics { active: number; suspended: number; cre
 export interface PlatformAnalytics { summary: Analytics; activeOrganizations: number; days: { day: string; checkIns: number }[] }
 export interface EventBacklog { waiting: number; failed: number }
 export interface FailedEvent { id: string; eventType: string; module: string; organizationId?: string; occurredAt: string; retryCount: number; lastError?: string }
+
+/** Metres around a place that count as being there, unless someone chooses otherwise. */
+export const USUAL_RADIUS = 150

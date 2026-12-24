@@ -11,6 +11,8 @@ export function matching(options: Option[], text: string) {
   return search ? found.sort((a, b) => Number(plain(b.label).startsWith(search)) - Number(plain(a.label).startsWith(search))) : found
 }
 
+export const isNamed = (options: Option[], text: string) => options.some((o) => plain(o.label) === plain(text))
+
 /** The one option the text can mean: its full name, or a part no other has. */
 export function onlyMatch(options: Option[], text: string) {
   const search = plain(text)
