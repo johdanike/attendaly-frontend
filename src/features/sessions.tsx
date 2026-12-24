@@ -4,6 +4,7 @@ import { Baby, CalendarClock, ChevronRight, ClipboardCheck, FileText, MonitorUp,
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useState } from 'react'
+import { Combobox } from '@/components/combobox'
 import { PlacePicker, RulePicker } from '@/components/pickers'
 import { useAll, useGet, useOrganization, useSend, useSession } from '@/components/session'
 import { Avatar, Badge, Button, ButtonLink, Card, CardTitle, Check, Confirm, Dialog, DialogActions, Empty, fields, IconButton, Input, Loaded, PageTitle, Pager, Rows, Select, Status, Tabs } from '@/components/ui'
@@ -182,7 +183,8 @@ function Mark({ session, userId, status, onClose }: { session: AttendanceSession
   return (
     <Dialog title="Record attendance" hint="For someone who could not check in. The activity log will show it was you." onClose={onClose}>
       <form className="space-y-4" onSubmit={async (e) => { e.preventDefault(); const f = fields(e.currentTarget); if ((await send('PUT', `/attendance/sessions/${session.id}/records/${userId ?? f.person}`, { status: f.status })).ok) onClose() }}>
-        <Loaded query={people}>{(list) => <Select label="Person" name="person" required defaultValue={userId ?? ''} disabled={!!userId}><option value="" disabled>Choose someone</option>{list.map(({ user, details }) => <option key={details.id} value={details.userId}>{fullName(user)}</option>)}</Select>}</Loaded>
+        <Loaded query={people}>{(list) => <Combobox label="Person" name="person" required defaultValue={userId} disabled={!!userId} placeholder="Start typing a name"
+          options={list.map(({ user, details }) => ({ value: details.userId, label: fullName(user), detail: user?.email }))} />}</Loaded>
         <Select label="Attendance" name="status" defaultValue={status ?? 'PRESENT'}>{['PRESENT', 'LATE', 'EXCUSED', 'ABSENT'].map((v) => <option key={v} value={v}>{words(v)}</option>)}</Select>
         <DialogActions onClose={onClose} busy={busy}>Save</DialogActions>
       </form>

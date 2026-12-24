@@ -2,6 +2,7 @@
 
 import { CalendarClock, Pencil, Plus, Square } from 'lucide-react'
 import { useState } from 'react'
+import { Combobox } from '@/components/combobox'
 import { PlacePicker, RulePicker } from '@/components/pickers'
 import { useGet, useSend } from '@/components/session'
 import { Badge, Button, Card, Confirm, Dialog, DialogActions, Empty, fields, IconButton, Input, Loaded, PageTitle, Pager, Rows, Select } from '@/components/ui'
@@ -59,7 +60,7 @@ function Editor({ schedule: w, onClose }: { schedule?: WeeklySchedule; onClose: 
           <Input label="Lasts (minutes)" name="durationMinutes" type="number" required min={5} max={1440} defaultValue={w?.durationMinutes ?? 120} />
           <Input label="Check-in opens (minutes before)" name="opensMinutesBefore" type="number" min={0} max={1440} defaultValue={w?.opensMinutesBefore ?? 30} />
           <Input label="Late after (minutes)" name="lateAfterMinutes" type="number" min={0} max={1440} defaultValue={w?.lateAfterMinutes} hint="Empty: nobody is late." />
-          <Select label="Time zone" name="timeZone" defaultValue={zone}>{zones.map((z) => <option key={z} value={z}>{z.replaceAll('_', ' ')}</option>)}</Select>
+          <Combobox label="Time zone" name="timeZone" required defaultValue={zone} options={zones.map((z) => ({ value: z, label: z.replaceAll('_', ' ') }))} />
         </div>
         <RulePicker value={rule} onChange={(e) => setRule(e.target.value)} />
         <PlacePicker defaultValue={w?.locationId} />
