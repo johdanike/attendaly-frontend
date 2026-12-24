@@ -44,16 +44,16 @@ export function Display({ kind, id }: { kind: Kind; id: string }) {
         <IconButton label="Fill the screen" icon={Maximize} onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())} className="text-white/60 hover:bg-white/10 hover:text-white" />
         <IconButton label="Close" icon={X} onClick={() => router.push(BACK[kind] + id)} className="text-white/60 hover:bg-white/10 hover:text-white" />
       </header>
-      <main className="flex flex-1 flex-col items-center justify-center gap-[4vmin] px-5 pb-10 text-center">
+      <main className="flex flex-1 flex-col items-center justify-center gap-[3vmin] px-5 pb-8 text-center">
         <div><p className="text-[max(1rem,2.2vmin)] text-white/65">{organization.name}</p><h1 className="mt-1 text-[max(1.75rem,5.5vmin)] font-bold tracking-tight">{subject.data.name}</h1></div>
         {!isHelper ? <p className="text-white/75">Ask an usher or a manager to show the code.</p>
           : !open ? <><p className="text-xl text-white/75">Check-in is not open.</p><ButtonLink look="light" href={BACK[kind] + id}>Go back</ButtonLink></>
           : !rule ? <p className="text-white/75">This needs no code.</p>
           : waiting ? (qr.error ?? pin.error) ? <p className="max-w-sm text-white/80">{(qr.error ?? pin.error)!.message} Trying again…</p> : <Loading label="Getting a code" />
           : (
-            <div className="flex flex-col items-center justify-center gap-[3.5vmin]">
-              <div><Qr text={link(qr.code?.id)} label={`Scan to ${verb}`} className="mx-auto size-[min(76vw,42vh)] rounded-3xl" /><p className="mt-4 text-[max(1rem,2.4vmin)] font-medium">Scan with your phone&apos;s camera</p></div>
-              {pin.code && <div><p className="text-[max(1rem,2.6vmin)] text-white/75">{methods.either ? 'Or open Attendaly and type' : methods.scan ? 'Then type' : 'And type'}</p><p className="mt-2 font-display -mr-[0.08em] text-[max(3rem,11vmin)] leading-none font-bold tracking-[0.08em] tabular-nums">{pin.code.pin}</p></div>}
+            <div className="flex flex-col items-center justify-center gap-[2.5vmin]">
+              <div><Qr text={link(qr.code?.id)} label={`Scan to ${verb}`} className="mx-auto size-[min(76vw,38vh)] rounded-3xl" /><p className="mt-4 text-[max(1rem,2.4vmin)] font-medium">Scan with your phone&apos;s camera</p></div>
+              {pin.code && <div><p className="text-[max(1rem,2.6vmin)] text-white/75">{methods.either ? 'Or open Attendaly and type' : methods.scan ? 'Then type' : 'And type'}</p><p className="mt-2 font-display -mr-[0.08em] text-[max(3rem,9vmin)] leading-none font-bold tracking-[0.08em] tabular-nums">{pin.code.pin}</p></div>}
             </div>
           )}
         {active && !waiting && <Countdown until={(pin.code ?? qr.code)!.expiresAt} seconds={rule!.challengeExpirationSeconds} />}
