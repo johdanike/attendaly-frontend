@@ -62,6 +62,7 @@ export function Login({ next }: { next?: string }) {
     setBusy(true)
     try {
       await signIn(email, password)
+      sessionStorage.removeItem(EMAIL)
       queries.clear() // nothing fetched while signed out, or as someone else, may linger
       router.replace(safePath(next))
     } catch (e) {

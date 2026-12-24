@@ -68,15 +68,21 @@ export async function request<T>(method: Method, path: string, body?: unknown, o
   return read<T>(response, () => slot && unanswered.delete(slot))
 }
 
+/** Changes whenever someone signs in or out. All tabs share one sign-in, so the others must drop what they show. */
+export const SESSION_CHANGED = 'attendaly.session'
+const announce = () => localStorage.setItem(SESSION_CHANGED, newId())
+
 export async function signIn(email: string, password: string) {
   await read(await send('/api/session/login', {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password }),
   }))
+  announce()
 }
 
 export async function signOut() {
   unanswered.clear()
-  await send('/api/session/logout', { method: 'POST' })
+  await read(await send('/api/session/logout', { method: 'POST' }))
+  announce()
 }
 
 async function send(url: string, init: RequestInit) {

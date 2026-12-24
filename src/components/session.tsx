@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ApiError, download, request, SIGNED_OUT, signOut, type Page } from '@/lib/api'
+import { ApiError, download, request, SESSION_CHANGED, SIGNED_OUT, signOut, type Page } from '@/lib/api'
 import { may } from '@/lib/access'
 import { dropForeignPush, turnOffPush } from '@/lib/push'
 import type { Organization, Permission, User } from '@/lib/types'
@@ -40,6 +40,7 @@ export function useOrganization() {
 export function SessionProvider({ children, organizationId }: { children: ReactNode; organizationId?: string }) {
   const router = useRouter()
   const queries = useQueryClient()
+  const toast = useToast()
   const user = useQuery({ queryKey: ['me'], queryFn: async () => (await request<User>('GET', '/users/me')).data })
   const organizations = useQuery({
     queryKey: ['organizations'], enabled: !!user.data, queryFn: async () => (await request<Organization[]>('GET', '/organizations')).data,
@@ -54,18 +55,26 @@ export function SessionProvider({ children, organizationId }: { children: ReactN
       queries.clear()
       router.replace(`/login?next=${encodeURIComponent(location.pathname + location.search)}`)
     }
+    // Someone signed in or out in another tab: nothing on this page may belong to the wrong person
+    const startOver = (event: StorageEvent) => { if (event.key === SESSION_CHANGED) { queries.clear(); location.reload() } }
     window.addEventListener(SIGNED_OUT, goSignIn)
-    return () => window.removeEventListener(SIGNED_OUT, goSignIn)
+    window.addEventListener('storage', startOver)
+    return () => { window.removeEventListener(SIGNED_OUT, goSignIn); window.removeEventListener('storage', startOver) }
   }, [queries, router])
 
   const choose = useCallback((id: string) => { localStorage.setItem(CHOSEN, id); setChosen(id) }, [])
   const leave = useCallback(async () => {
     await turnOffPush()
-    await signOut()
+    try {
+      await signOut()
+    } catch {
+      return toast('You are still signed in. Check your connection and try again.', true)
+    }
     localStorage.removeItem(CHOSEN)
+    sessionStorage.clear()
     queries.clear()
     router.replace('/login')
-  }, [queries, router])
+  }, [queries, router, toast])
 
   const session = useMemo(() => {
     if (!user.data || !organizations.data) return null
