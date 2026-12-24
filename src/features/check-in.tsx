@@ -215,7 +215,7 @@ function VisitorForm({ link, session, footer }: { link: CheckInLink; session: Gu
       <>
         <Done title="You are checked in">Welcome to {session.organizationName}.</Done>
         {receipt.pickupCode && <PickupCode code={receipt.pickupCode} />}
-        <p className="mt-5 text-center text-[13px] leading-relaxed text-zinc-500 dark:text-zinc-400">This phone remembers your visit, so you can <Link className="font-medium text-brand-700 underline dark:text-brand-300" href="/visits">see it or delete your details</Link> at any time.</p>
+        <p className="mt-5 text-center text-[13px] leading-relaxed text-zinc-500 dark:text-zinc-400">This device remembers your visit, so you can <Link className="font-medium text-brand-700 underline dark:text-brand-300" href="/visits">see it or delete your details</Link> at any time.</p>
       </>
     )
   }

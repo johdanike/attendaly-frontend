@@ -1,4 +1,4 @@
-/** Visits made without an account, kept on this phone only: they are how a visitor can later delete their details. */
+/** Visits made without an account, kept on this device only: they are how a visitor can later delete their details. */
 export interface Visit { sessionId: string; organizationName: string; sessionName: string; at: string; erasureToken: string; pickupCode?: string }
 
 const KEY = 'attendaly.visits'

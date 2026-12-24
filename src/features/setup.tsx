@@ -58,7 +58,7 @@ function PlaceEditor({ place, onClose }: { place?: Location; onClose: () => void
           <Input label="Latitude" type="number" step="any" min={-90} max={90} required value={at.latitude} onChange={(e) => setAt({ ...at, latitude: e.target.value })} />
           <Input label="Longitude" type="number" step="any" min={-180} max={180} required value={at.longitude} onChange={(e) => setAt({ ...at, longitude: e.target.value })} />
         </div>
-        <Input label="How close people must be (metres)" name="radiusMeters" type="number" min={5} max={50000} required defaultValue={place?.radiusMeters ?? 150} hint="Phones are often off by 20 to 50 metres indoors, so leave some room." />
+        <Input label="How close people must be (metres)" name="radiusMeters" type="number" min={5} max={50000} required defaultValue={place?.radiusMeters ?? 150} hint="Devices are often off by 20 to 50 metres indoors, so leave some room." />
         <DialogActions onClose={onClose} busy={busy}>Save</DialogActions>
       </form>
     </Dialog>
@@ -104,7 +104,7 @@ function NewRule({ onClose }: { onClose: () => void }) {
         <Select label="Code on the screen" name="code" defaultValue="either">
           <option value="either">Scan or type it, whichever suits them</option><option value="scan">Scan it</option><option value="type">Type it</option><option value="both">Scan one and type another</option>{near && <option value="none">No code</option>}
         </Select>
-        <Check checked={near} onChange={(e) => setNear(e.target.checked)} label="They must also be nearby" hint="Their phone shares its location at check-in. It is checked and not kept." />
+        <Check checked={near} onChange={(e) => setNear(e.target.checked)} label="They must also be nearby" hint="Their device shares its location at check-in. It is checked and not kept." />
         {near && <div className="grid gap-4 sm:grid-cols-2"><PlacePicker required /><Input label="Within (metres)" name="radius" type="number" min={5} max={50000} hint="Empty: use the place's own distance." /></div>}
         <Select label="A new code appears every" name="seconds" defaultValue="60" hint="Shorter makes it harder to pass a code on to someone who is not there.">
           <option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="900">15 minutes</option>

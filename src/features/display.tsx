@@ -58,7 +58,7 @@ export function Display({ kind, id }: { kind: Kind; id: string }) {
           )}
         {active && !waiting && <Countdown until={(pin.code ?? qr.code)!.expiresAt} seconds={rule!.challengeExpirationSeconds} />}
         {queue.data && <p className="text-[max(1.1rem,3vmin)] font-medium">{queue.data.nowServing.length ? <>Now serving <span className="font-display font-bold text-signal">{queue.data.nowServing.map((n) => `#${n}`).join('  ')}</span></> : `${queue.data.waiting} waiting`}</p>}
-        {methods.location && active && <p className="text-sm text-white/60">Your phone will also ask to share your location.</p>}
+        {methods.location && active && <p className="text-sm text-white/60">Your device will also ask to share your location.</p>}
       </main>
     </div>
   )
