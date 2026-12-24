@@ -2,10 +2,12 @@
 
 import { KeyRound, Mail, UserMinus, UserPlus, Users } from 'lucide-react'
 import { useState } from 'react'
+import { Qr } from '@/components/qr'
 import { useGet, useOrganization, useSend, useSession } from '@/components/session'
 import { Avatar, Button, Card, CardTitle, Code, Confirm, Dialog, DialogActions, Empty, fields, IconButton, Input, Loaded, PageTitle, Pager, Rows, Select, Status } from '@/components/ui'
 import type { Page } from '@/lib/api'
 import { date, fullName, words } from '@/lib/format'
+import { joinLink } from '@/lib/join'
 import type { Membership, Role, SentInvitation, WithUser } from '@/lib/types'
 
 const ROLES: [Role, string][] = [['MEMBER', 'Checks in, joins queues and events'], ['USHER', 'Helps at the door: codes, visitors, child pickup'], ['ADMIN', 'Manages everything except owners'], ['OWNER', 'Manages everything']]
@@ -82,8 +84,8 @@ function JoinCode({ base, onClose }: { base: string; onClose: () => void }) {
   const { send, busy } = useSend()
   const [code, setCode] = useState<string>()
   return (
-    <Dialog title="Join code" hint="Anyone with it can join as a member. A new code replaces the old one." onClose={onClose}>
-      {code && <div className="mb-5 text-center"><Code large>{code}</Code><p className="mt-3 text-[13px] text-zinc-500">Copy it now. It is not shown again.</p></div>}
+    <Dialog title="Join code" hint="Anyone with it can join as a member. A new one replaces both the QR code and the letters." onClose={onClose}>
+      {code && <div key={code} className="mb-6 flex animate-rise flex-col items-center gap-4 text-center"><Qr text={joinLink(location.origin, code)} label="Scan to join" className="size-52 rounded-2xl border border-zinc-200" /><Code large>{code}</Code><p className="text-[13px] text-zinc-500">Scan or type it to join. Save it now: it is not shown again.</p></div>}
       <div className="grid gap-2 sm:grid-cols-2">
         <Button look="outline" disabled={busy} onClick={async () => { if ((await send('DELETE', `${base}/join-code`)).ok) setCode(undefined) }}>Turn off the code</Button>
         <Button disabled={busy} onClick={async () => { const r = await send<{ joinCode: string }>('POST', `${base}/join-code`); if (r.ok) setCode(r.data.joinCode) }}>Make a new code</Button>
