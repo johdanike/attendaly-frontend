@@ -1,0 +1,9 @@
+import type { Metadata } from 'next'
+import { Register } from '@/features/auth'
+
+export const metadata: Metadata = { title: 'Create an account' }
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
+  const { next } = await searchParams
+  return <Register next={typeof next === 'string' ? next : undefined} />
+}
