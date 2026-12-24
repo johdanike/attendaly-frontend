@@ -49,6 +49,12 @@ the backend checks every request, whatever the screen shows.
 Every signed-in change carries an `Idempotency-Key`. When the connection drops before the answer arrives, trying again
 reuses the key, so nothing happens twice.
 
+All tabs share one sign-in. When someone signs in or out, every other tab drops what it shows and starts over, and signing out
+also ends notifications on that device.
+
+`src/lib/access.ts` says which permission each page needs. Organizations make roles of their own, so ask what someone may do
+(`can('QUEUE_MANAGE')`), never which role they have.
+
 ## Putting it online
 
 - **Use HTTPS.** Phones only allow the camera and location on a secure site, and the cookies are marked `Secure` in production.
