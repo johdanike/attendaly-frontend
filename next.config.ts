@@ -2,6 +2,9 @@ import type { NextConfig } from 'next'
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Do not let the dev server write its own AGENTS.md into this repository
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [{
       source: '/(.*)',
