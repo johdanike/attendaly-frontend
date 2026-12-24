@@ -6,7 +6,7 @@ import { RegisterQr } from '@/features/landing'
 
 const FEATURES: [LucideIcon, string, string][] = [
   [ScanLine, 'Scan or type', 'The code on your screen keeps changing, so a photo sent to a friend soon stops working.'],
-  [MapPinCheck, 'Be there', 'Ask phones to confirm they are at your place. The location is checked once and not kept.'],
+  [MapPinCheck, 'Be there', 'Ask people to confirm they are at your place. The location is checked once and not kept.'],
   [CalendarClock, 'Every week, by itself', 'Set up a service or class once. Each week it opens and closes on time.'],
   [Ticket, 'Queues without the line', 'People take a number, sit down, and see when it is their turn.'],
   [Baby, 'Children leave safely', 'Families get a pickup code, and children go home only with whoever knows it.'],
@@ -34,7 +34,7 @@ export default function Home() {
           {FEATURES.map(([Icon, title, text]) => <div key={title}><Icon className="size-6 text-brand-600 dark:text-brand-300" /><h3 className="mt-4 text-lg font-semibold">{title}</h3><p className="mt-1.5 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">{text}</p></div>)}
         </div>
       </section>
-      <footer className="border-t border-zinc-200 dark:border-zinc-800"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-zinc-500"><Logo /><nav className="flex gap-6"><Link className="hover:underline" href="/visits">Visits on this phone</Link><Link className="hover:underline" href="/login">Sign in</Link></nav></div></footer>
+      <footer className="border-t border-zinc-200 dark:border-zinc-800"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-zinc-500"><Logo /><nav className="flex flex-wrap gap-x-6 gap-y-3"><Link className="hover:underline" href="/visits">Checked in as a visitor? Delete your details</Link><Link className="hover:underline" href="/login">Sign in</Link></nav></div></footer>
     </div>
   )
 }
