@@ -62,7 +62,7 @@ function Editor({ schedule: w, onClose }: { schedule?: WeeklySchedule; onClose: 
           <Input label="Late after (minutes)" name="lateAfterMinutes" type="number" min={0} max={1440} defaultValue={w?.lateAfterMinutes} hint="Empty: nobody is late." />
           <Combobox label="Time zone" name="timeZone" required defaultValue={zone} options={zones.map((z) => ({ value: z, label: z.replaceAll('_', ' ') }))} />
         </div>
-        <RulePicker value={rule} onChange={(e) => setRule(e.target.value)} />
+        <RulePicker defaultValue={rule} onValue={setRule} />
         <PlacePicker defaultValue={w?.locationId} />
         <GuestOptions rule={!!rule} guests={w?.guestCheckIn ?? false} pickup={w?.childPickup ?? false} />
         <DialogActions onClose={onClose} busy={busy}>Save</DialogActions>
