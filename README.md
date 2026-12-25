@@ -28,7 +28,7 @@ Open http://localhost:5173. That is also the backend's default `FRONTEND_URL`, w
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `API_URL` | `http://localhost:8080` | Where the backend runs. Only the site's server uses it |
+| `API_URL` | `https://attendaly-backend.onrender.com` | Where the backend runs. For one on your own machine, use `http://localhost:8080`. Only the site's server uses it |
 
 ## Where things are
 
