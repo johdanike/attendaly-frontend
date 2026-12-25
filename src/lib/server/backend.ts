@@ -35,7 +35,7 @@ export async function callBackend(request: NextRequest, path: string, body?: Bod
   const token = request.cookies.get(ACCESS_COOKIE)?.value
   if (token && !path.startsWith('/auth/')) headers.set('authorization', `Bearer ${token}`)
   try {
-    return await fetch(`${process.env.API_URL ?? 'http://localhost:8080'}/api/v1${path}`, {
+    return await fetch(`${process.env.API_URL ?? 'https://attendaly-backend.onrender.com'}/api/v1${path}`, {
       method: request.method, headers, body, cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(20_000),
     })
   } catch {
