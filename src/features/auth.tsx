@@ -9,7 +9,7 @@ import { Logo, Rings } from '@/components/brand'
 import { useToast } from '@/components/providers'
 import { useSend } from '@/components/session'
 import { ThemeButton } from '@/components/shell'
-import { Button, ButtonLink, fields, Input } from '@/components/ui'
+import { Button, ButtonLink, fields, Input, NewPassword } from '@/components/ui'
 import { ApiError, signIn } from '@/lib/api'
 import { safePath } from '@/lib/access'
 import type { User } from '@/lib/types'
@@ -108,7 +108,7 @@ export function Register({ next }: { next?: string }) {
           <Input label="Last name" name="lastName" autoComplete="family-name" required maxLength={100} />
         </div>
         <Input label="Email" name="email" type="email" autoComplete="email" required maxLength={254} />
-        <Input label="Password" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={72} hint="At least 8 characters." />
+        <NewPassword label="Password" />
         <Button type="submit" size="lg" busy={busy} className="w-full">Create account</Button>
       </form>
     </AuthFrame>
@@ -182,7 +182,7 @@ export function ResetPassword() {
         const newPassword = String(new FormData(e.currentTarget).get('password'))
         if ((await send('POST', '/auth/reset-password', { token, newPassword })).ok) router.push('/login')
       }}>
-        <Input label="New password" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={72} hint="At least 8 characters." />
+        <NewPassword />
         <Button type="submit" size="lg" busy={busy} disabled={!token} className="w-full">Save password</Button>
       </form>
     </AuthFrame>
