@@ -74,7 +74,7 @@ function NewSession({ onClose }: { onClose: () => void }) {
           <Input label="Ends" name="endsAt" type="datetime-local" required defaultValue={toInput(new Date(start.getTime() + 7_200_000))} />
         </div>
         <Input label="Late after (minutes)" name="late" type="number" min={0} max={1440} hint="Leave empty if nobody counts as late." />
-        <RulePicker value={rule} onChange={(e) => setRule(e.target.value)} />
+        <RulePicker onValue={setRule} />
         <PlacePicker />
         <GuestOptions rule={!!rule} guests={false} pickup={false} />
         <DialogActions onClose={onClose} busy={busy}>Create session</DialogActions>
