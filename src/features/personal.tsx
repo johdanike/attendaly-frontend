@@ -7,7 +7,7 @@ import { GuestRow } from './sessions'
 import { useToast } from '@/components/providers'
 import { useAll, useGet, useSend, useSession, useOrganization } from '@/components/session'
 import { ThemeButton } from '@/components/shell'
-import { Avatar, Button, Card, CardTitle, Confirm, Empty, fields, IconButton, Input, Loaded, PageTitle, Pager, Rows, Select, Status, Tabs } from '@/components/ui'
+import { Avatar, Button, Card, CardTitle, Confirm, Empty, fields, IconButton, Input, Loaded, NewPassword, PageTitle, Pager, Rows, Select, Status, Tabs } from '@/components/ui'
 import type { Page } from '@/lib/api'
 import { date, dateTime, fullName, time, words } from '@/lib/format'
 import { squarePicture } from '@/lib/picture'
@@ -159,7 +159,7 @@ export function SettingsPage() {
           e.preventDefault()
           const data = new FormData(e.currentTarget)
           if ((await send('PUT', '/users/me/password', { currentPassword: data.get('current'), newPassword: data.get('new') })).ok) void leave()
-        }}><Input label="Current password" name="current" type="password" required maxLength={200} autoComplete="current-password" /><Input label="New password" name="new" type="password" required minLength={8} maxLength={72} autoComplete="new-password" hint="At least 8 characters." /><Button type="submit" busy={busy}>Change password</Button></form></Card>
+        }}><Input label="Current password" name="current" type="password" required maxLength={200} autoComplete="current-password" /><NewPassword name="new" /><Button type="submit" busy={busy}>Change password</Button></form></Card>
         {manages && <Card><CardTitle title="Organization" /><form className="space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); void send('PUT', `/organizations/${organization.id}`, fields(e.currentTarget)) }}>
           <Input label="Name" name="name" required maxLength={200} defaultValue={organization.name} /><Select label="Type" name="type" defaultValue={organization.type}>{ORGANIZATION_TYPES.map((t) => <option key={t} value={t}>{words(t)}</option>)}</Select><Button type="submit" busy={busy}>Save organization</Button>
         </form></Card>}

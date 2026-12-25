@@ -104,6 +104,18 @@ export function Input({ label, hint, className, ...props }: ComponentProps<'inpu
   const id = useId()
   return <Labelled id={id} label={label} hint={hint}><input id={id} aria-describedby={hint ? `${id}-hint` : undefined} className={cn(FIELD, 'h-11', className)} {...props} /></Labelled>
 }
+/** Every place that sets a password uses this. The form cannot be sent until both entries are the same. */
+export function NewPassword({ label = 'New password', name = 'password' }: { label?: string; name?: string }) {
+  const first = useRef<HTMLInputElement>(null)
+  const second = useRef<HTMLInputElement>(null)
+  const compare = () => second.current?.setCustomValidity(second.current.value === first.current?.value ? '' : 'The two passwords are not the same.')
+  return (
+    <>
+      <Input ref={first} onInput={compare} label={label} name={name} type="password" autoComplete="new-password" required minLength={8} maxLength={72} hint="At least 8 characters." />
+      <Input ref={second} onInput={compare} label={`Confirm ${label.toLowerCase()}`} name="confirm" type="password" autoComplete="new-password" required maxLength={72} hint="Type it once more." />
+    </>
+  )
+}
 export function Textarea({ label, hint, ...props }: ComponentProps<'textarea'> & Labelled) {
   const id = useId()
   return <Labelled id={id} label={label} hint={hint}><textarea id={id} className={cn(FIELD, 'min-h-24 py-2.5')} {...props} /></Labelled>
