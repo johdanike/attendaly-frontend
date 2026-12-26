@@ -38,9 +38,10 @@ export async function callBackend(request: NextRequest, path: string, body?: Bod
     return await fetch(`${process.env.API_URL ?? 'https://attendaly-backend.onrender.com'}/api/v1${path}`, {
       method: request.method, headers, body, cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(20_000),
     })
-  } catch {
-    return failure(503, 'UNAVAILABLE', 'Attendaly is not reachable right now. Please try again.')
-  }
+    // While the backend starts or restarts, its host answers with a web page of its own
+    if (answer.status < 502 || answer.headers.get('content-type')?.includes('json')) return answer
+  } catch { /* not reachable either */ }
+  return failure(503, 'UNAVAILABLE', 'Attendaly is not reachable right now. Please try again.')
 }
 
 export async function readBody(request: NextRequest) {

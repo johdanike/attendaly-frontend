@@ -9,6 +9,7 @@ import { useAll, useGet, useOrganization } from '@/components/session'
 import { ButtonLink, Failure, IconButton, Loading } from '@/components/ui'
 import { ApiError, request } from '@/lib/api'
 import { checkInPath, methodsOf, type Kind } from '@/lib/check-in'
+import { rightNow } from '@/lib/clock'
 import type { AttendanceSession, Challenge, Event, Policy, Queue, QueueStatus } from '@/lib/types'
 
 const SOURCE = { session: '/attendance/sessions/', event: '/events/', queue: '/queues/' }
@@ -67,7 +68,7 @@ export function Display({ kind, id }: { kind: Kind; id: string }) {
 function Countdown({ until, seconds }: { until: string; seconds: number }) {
   const [left, setLeft] = useState(seconds)
   useEffect(() => {
-    const tick = () => setLeft(Math.max(0, Math.round((Date.parse(until) - Date.now()) / 1000)))
+    const tick = () => setLeft(Math.max(0, Math.round((Date.parse(until) - rightNow()) / 1000)))
     tick()
     const timer = setInterval(tick, 1000)
     return () => clearInterval(timer)
@@ -94,12 +95,12 @@ function useCode(type: 'QR' | 'PIN', active: boolean, policyId: string | undefin
         expires = Date.parse(data.expiresAt)
         setCode(data)
         setError(undefined)
-        const life = expires - Date.now()
+        const life = expires - rightNow()
         timer = setTimeout(renew, Math.max(1000, type === 'QR' ? life / 2 : life - 1500))
       } catch (e) {
         if (stopped) return
         setError(e instanceof ApiError ? e : new ApiError(0, 'INTERNAL_ERROR', 'Something went wrong.'))
-        if (Date.now() > expires) setCode(undefined) // better no code than one that will not work
+        if (rightNow() > expires) setCode(undefined) // better no code than one that will not work
         timer = setTimeout(renew, 4000)
       }
     }
