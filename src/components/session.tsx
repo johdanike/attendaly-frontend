@@ -47,8 +47,8 @@ export function SessionProvider({ children, organizationId }: { children: ReactN
   })
   const userId = user.data?.id
   useEffect(() => { if (userId) void dropForeignPush(userId) }, [userId])
-  const [chosen, setChosen] = useState<string | null>(null)
-  useEffect(() => setChosen(localStorage.getItem(CHOSEN)), [])
+  // Read at once: a moment without it would open someone's first organization and ask it for another one's session or queue
+  const [chosen, setChosen] = useState(() => (typeof window === 'undefined' ? null : localStorage.getItem(CHOSEN)))
 
   useEffect(() => {
     const goSignIn = () => {

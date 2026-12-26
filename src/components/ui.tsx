@@ -239,7 +239,7 @@ export function Avatar({ name, src, large }: { name: string; src?: string; large
 export function Code({ children, large }: { children: string; large?: boolean }) {
   const toast = useToast()
   return (
-    <button type="button" onClick={() => void navigator.clipboard?.writeText(children).then(() => toast('Copied.'))} aria-label={`Copy ${children}`}
+    <button type="button" onClick={() => void navigator.clipboard?.writeText(children).then(() => toast('Copied.'), () => toast('Your browser did not allow copying. Please write it down.', true))} aria-label={`Copy ${children}`}
       className={cn('inline-flex items-center gap-3 rounded-xl border border-dashed border-brand-400 bg-brand-50 font-display font-semibold tracking-[0.18em] text-brand-900 dark:bg-brand-500/10 dark:text-brand-100', large ? 'relative w-full justify-center px-9 py-4 text-2xl sm:text-3xl' : 'px-3.5 py-2 text-base')}>
       <span className={cn(large && '-mr-[0.18em]')}>{children}</span><Copy className={cn('size-4 opacity-60', large && 'absolute right-3')} aria-hidden />
     </button>
