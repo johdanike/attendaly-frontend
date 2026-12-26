@@ -1,5 +1,7 @@
 /** Talks to the backend through this site's own server, which holds the tokens. */
 
+import { learnTime } from './clock'
+
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string, message: string) {
     super(message)
@@ -87,7 +89,9 @@ export async function signOut() {
 
 async function send(url: string, init: RequestInit) {
   try {
-    return await fetch(url, { ...init, cache: 'no-store' })
+    const response = await fetch(url, { ...init, cache: 'no-store' })
+    learnTime(response.headers.get('date'))
+    return response
   } catch {
     throw new ApiError(0, 'OFFLINE', 'You seem to be offline. Check your connection and try again.')
   }
